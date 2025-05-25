@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collector's Paradise - Coins</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;700italic&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            /* Added background image */
+            background-image: url('map.jpg');
+            background-size: cover; /* Cover the entire page */
+            background-position: center; /* Center the image */
+            background-attachment: fixed; /* Keep the image fixed when scrolling */
+            color: #333; /* Default text color for readability against background */
+        }
+
+        .header-section {
+            text-align: center;
+            margin-top: 60px;
+            color: #fff; /* Ensure header text is visible against background */
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7); /* Add shadow for readability */
+        }
+
+        .header-section img {
+            width: 20%;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .quote-section {
+            text-align: center;
+            margin-top: 40px;
+            margin-bottom: 30px; /* Decreased margin-bottom */
+            color: #fff; /* Ensure quote text is visible against background */
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7); /* Add shadow for readability */
+        }
+
+        .quote-section p {
+            font-size: 20px;
+            line-height: 30px;
+            margin-bottom: 0; /* Remove default margin for p tag */
+        }
+
+        hr {
+            border: 0;
+            height: 2px;
+            background: rgba(204, 204, 204, 0.5); /* Semi-transparent hr */
+            margin: 20px auto;
+            width: 80%; /* Adjust width for hr */
+        }
+
+        /* --- Horizontal Scroll Container --- */
+        .scroll-container-wrapper {
+            position: relative;
+            width: 90%;
+            max-width: 500px; /* Adjusted max width to fit one item comfortably */
+            margin: 60px auto 60px auto; /* Increased margin-top and margin-bottom for more space */
+            padding: 20px 0; /* Vertical padding inside wrapper */
+            perspective: 1000px; /* For 3D transformations */
+        }
+
+        .scroll-container {
+            display: flex;
+            overflow-x: hidden; /* Hide default scrollbar */
+            scroll-behavior: smooth; /* Smooth scrolling for arrows */
+            padding-bottom: 20px; /* Space for potential scrollbar if visible */
+            -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+            scrollbar-width: none; /* Hide scrollbar for Firefox */
+            scroll-snap-type: x mandatory; /* Enable snapping to items */
+        }
+
+        /* Hide scrollbar for Chrome, Safari, Opera */
+        .scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .coin-item {
+            flex: 0 0 100%; /* Make each item take up 100% of the container width */
+            scroll-snap-align: center; /* Snap to the center of the item */
+            margin: 0; /* Remove margin between items as they take full width */
+            background-color: rgba(240, 240, 240, 0.6); /* Adjusted transparency for better readability */
+            border: 1px solid #8B4513; /* Changed border color to brown */
+            border-radius: 25px; /* Increased border-radius for more curved corners */
+            /* Enhanced golden glowing outline for the entire box */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), /* Soft shadow for card effect */
+                        0 0 15px 5px rgba(139, 69, 19, 0.7), /* Brown glow */
+                        0 0 25px 10px rgba(139, 69, 19, 0.5); /* Wider brown glow */
+            color: #333; /* Ensure text is readable */
+            text-align: center;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; /* Distribute space vertically */
+            box-sizing: border-box; /* Include padding in width/height */
+            transition: transform 0.6s ease-in-out, box-shadow 0.3s ease-in-out; /* Smooth transition for flipping effect and glow */
+            transform-style: preserve-3d; /* Preserve 3D space for children during transform */
+            transform: rotateY(10deg); /* Default slight tilt for non-active items */
+        }
+
+        /* Active item styling for flipping effect */
+        .coin-item.coin-item-active {
+            transform: rotateY(0deg) scale(1.05); /* Straighten and slightly enlarge the active item */
+            /* Enhanced golden glow for active card */
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2), /* Enhanced shadow for active card */
+                        0 0 25px 8px rgba(139, 69, 19, 1), /* Stronger brown glow */
+                        0 0 40px 15px rgba(139, 69, 19, 0.8); /* Even wider and stronger brown glow */
+        }
+
+        .coin-item img {
+            width: 100%;
+            max-width: 250px; /* Max width for image within its container */
+            height: auto;
+            margin: 20px auto 15px auto; /* Adjusted margin-top to push image down, and positive margin-bottom to create space */
+            display: block;
+            border-radius: 4px;
+            /* Golden glowing outline for the image (maintained) */
+            box-shadow: 0 0 15px 5px rgba(139, 69, 19, 0.7); /* Brown glow around image */
+            transition: box-shadow 0.3s ease-in-out; /* Smooth transition for image glow */
+        }
+
+        .coin-description p {
+            font-size: 16px;
+            line-height: 1.5;
+            color: #000; /* Changed text color to black for better visibility */
+            margin-bottom: 15px;
+            text-align: left; /* Align description text to left */
+        }
+
+        /* --- Navigation Arrows --- */
+        .scroll-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            padding: 15px 10px;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 10;
+            border-radius: 50%; /* Make them round */
+            width: 50px; /* Fixed width */
+            height: 50px; /* Fixed height */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .scroll-arrow:hover {
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .scroll-arrow.left {
+            left: -60px; /* Position further left to be outside the wrapper */
+        }
+
+        .scroll-arrow.right {
+            right: -60px; /* Position further right to be outside the wrapper */
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .header-section img {
+                width: 35%;
+            }
+            .quote-section p {
+                font-size: 18px;
+            }
+            .scroll-container-wrapper {
+                max-width: 90%; /* Adjust max width for smaller screens */
+            }
+            .coin-item {
+                flex: 0 0 100%; /* Ensure full width on smaller screens too */
+            }
+            .scroll-arrow {
+                padding: 10px 5px;
+                font-size: 20px;
+                width: 40px;
+                height: 40px;
+                left: -45px; /* Adjust arrow position for smaller screens */
+                right: -45px; /* Adjust arrow position for smaller screens */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-section">
+        <img src="logo2.png" alt="Logo">
+    </div>
+
+    <div class="quote-section">
+        <p style="font-size:20px; text-align:center;line-height: 30px;margin-bottom: 50px; "><i>"The study of coins is the study of history."<br>~Cicero (Roman philosopher and orator)</i></p>
+    </div>
+    <hr><hr>
+
+    <div class="scroll-container-wrapper">
+        <button class="scroll-arrow left" id="scrollLeft">&lt;</button>
+        <div class="scroll-container" id="coinScrollContainer">
+            <div class="coin-item">
+                <img src="coin1.jpg" alt="Nazi Germany Coin">
+                <div class="coin-description">
+                    <p>"Nazi Germany (1939-1945): WWII-era German currency (Reichspfennig/Rentenpfennig); Est. Value: ₹1000 - ₹1500. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin2.jpg" alt="Akbar Dam">
+                <div class="coin-description">
+                    <p>"Akbar Dam (c. 1564-65 AD): Copper Dam from Mughal Emperor Akbar, Narnol Mint; Est. Value: ₹300 - ₹1,500+. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin3.jpg" alt="Sikh Empire Coin">
+                <div class="coin-description">
+                    <p>"Sikh Empire (1799-1849): Copper coin from the Sikh Empire in Punjab; Est. Value: ₹500 - ₹2,500+. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin4.jpg" alt="Muhammad Shah Rupee">
+                <div class="coin-description">
+                    <p>"Muhammad Shah Rupee (c. 1735-36 AD): Mughal silver Rupee, Emperor Muhammad Shah, Shahjahanabad mint; Est. Value: ₹2,000 - ₹5,000+. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin5.jpg" alt="Edward VII 1/4 Anna">
+                <div class="coin-description">
+                    <p>"Edward VII 1/4 Anna (1904): British India bronze 1/4 Anna, Calcutta Mint; Est. Value: ₹150 - ₹600. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin6.jpg" alt="Humayun Falus">
+                <div class="coin-description">
+                    <p>"Humayun Falus (c. 1535-36 AD): Copper Falus from Mughal Emperor Humayun; Est. Value: ₹400 - ₹2,000+. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin7.jpg" alt="Maratha Paisa">
+                <div class="coin-description">
+                    <p>"Maratha Paisa (17th Cent. AD): Copper Paisa from the Maratha Chhatrapati series; Est. Value: ₹300 - ₹2,000+. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin8.jpg" alt="William IV Silver Coin">
+                <div class="coin-description">
+                    <p>"William IV Silver Coin (1830-37): British India silver coin (likely Rupee or fraction) of King William IV; Est. Value (Rupee): ₹2,500 - ₹8,000+. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin9.jpg" alt="Aurangzeb Silver Coin">
+                <div class="coin-description">
+                    <p>"Aurangzeb Silver Coin (1658-1707): Silver Rupee from Mughal Emperor Aurangzeb's reign; Est. Value: ₹1,500 - ₹4,500+. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin10.jpg" alt="Jaunpur Tanka">
+                <div class="coin-description">
+                    <p>"Jaunpur Tanka (c. 1440-56 AD): Tanka from Mahmud Shah of the Jaunpur Sultanate; Est. Value: ₹250 - ₹1,500+.Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin11.jpg" alt="Imperial Rome Coin">
+                <div class="coin-description">
+                    <p>"Imperial Rome (31BC - 476AD, as per label): Ancient Roman bronze coin from the Imperial period; Est. Value: ₹200 - ₹1,500+ (varies greatly by emperor, condition, and type). Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin12.jpg" alt="East India Company 1/12 Anna">
+                <div class="coin-description">
+                    <p>"East India Company 1/12 Anna (1835 AD): British East India Company copper 1/12 Anna, dated 1835; Est. Value: ₹150 - ₹700. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin13.jpg" alt="Kushan Dynasty, Vasudeva Coin">
+                <div class="coin-description">
+                    <p>"Kushan Dynasty, Vasudeva (AD 190-230, as per label): Copper 1/4 unit (or similar fraction) of Kushan King Vasudeva I or II; Est. Value: ₹300 - ₹1,200+. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin14.jpg" alt="Pakistan-East 10 Paisa">
+                <div class="coin-description">
+                    <p>"Pakistan-East 10 Paisa (1971): East Pakistan (pre-Bangladesh) 10 Paisa coin dated 1971 with Bengali script; Est. Value: ₹50 - ₹300. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin15.jpg" alt="Pre-Satavahana Vidarbha Coin">
+                <div class="coin-description">
+                    <p>"Pre-Satavahana Vidarbha (2nd-1st Cen. BC, as per label): Ancient local punch-marked or die-struck coin from Vidarbha region; Est. Value: ₹400 - ₹2,000+ (depends on rarity and identification). Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin16.jpg" alt="Adolf Hitler Portrait Coin">
+                <div class="coin-description">
+                    <p>"Adolf Hitler Portrait "Coin" (1935 on item): Likely a modern silver medal or fantasy piece featuring Adolf Hitler dated 1935, not official 1935 German currency; Value varies, if silver, mainly by metal content or as a collectible curiosity, could be ₹1,000-₹3,000+ if silver, less if base metal. (Authentic 1930s German currency did not typically feature Hitler's portrait like this). Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin17.jpg" alt="Bharat Chhodo 1942 Token">
+                <div class="coin-description">
+                    <p>"Bharat Chhodo 1942" Token: Modern commemorative medal/token depicting India map & flag, for Quit India Movement; Est. Value: ₹100 - ₹500 (collectible, not official currency). Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin18.jpg" alt="Ancient Indian Square Silver Panch mark Coin">
+                <div class="coin-description">
+                    <p>"Ancient Indian Square Silver Panch mark Coin (ChandraGupta Maurya): Appears to be an ancient or medieval Indian square copper coin, possibly punch-marked or local die-struck type; Est. Value: Highly variable ₹1000 - ₹2,000+. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin19.jpg" alt="Ram Darbar Token">
+                <div class="coin-description">
+                    <p>"Ram Darbar Token (No label): Brass or copper "Ram Darbar" temple token, not official currency but a religious collectible; Est. Value: ₹100 - ₹800. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin20.jpg" alt="Dutch VOC Duit">
+                <div class="coin-description">
+                    <p>"Dutch VOC Duit (1731 visible): Copper Duit of the Dutch East India Company (VOC), dated 1731; Est. Value: ₹300 - ₹1,500+. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin21.jpg" alt="Azad Hind Coin">
+                <div class="coin-description">
+                    <p>"Azad Hind Coin (1947): These tokens were issued around India's independence. A 1 Anna Azad Hind coin from 1947 can range in value from ₹599 to ₹799, but some can be worth more depending on their condition and rarity. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin22.jpg" alt="Victoria Empress Calcutta Mint 1/4 Anna">
+                <div class="coin-description">
+                    <p>"Victoria Empress Calcutta Mint 1/4 Anna (AD 1897): This copper coin from British India can be valued between ₹1,050 and ₹1,300, particularly if in excellent condition. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin23.jpg" alt="George V King Emperor Coin">
+                <div class="coin-description">
+                    <p>"George V King Emperor Coin: The value of these coins varies widely depending on the year and type. Some can be worth a few thousand rupees. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin24.jpg" alt="1 Rupee India (1947)">
+                <div class="coin-description">
+                    <p>"1 Rupee India (1947): This coin, minted in the final year of British rule, is valued at around ₹99 in good condition, but some can be worth more. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin25.jpg" alt="1 Rupee (1840 C) Victoria India-British">
+                <div class="coin-description">
+                    <p>"1 Rupee (1840 C) Victoria India-British: The value of these silver coins can range from approximately $25 to several hundred dollars, depending on factors such as condition and specific variations. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+            <div class="coin-item">
+                <img src="coin26.jpg" alt="Napoleon Coin">
+                <div class="coin-description">
+                    <p>"Napoleon Coin: These French gold coins, minted between 1803 and 1914, are valued based on their gold content, condition, and rarity. A 20 Franc Napoleon coin can be valued around €533. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+        </div>
+        <button class="scroll-arrow right" id="scrollRight">&gt;</button>
+    </div>
+
+    <hr><hr>
+    <div style="text-align:center;margin-top: 40px;">
+        <p style="font-size:20px; text-align:center;line-height: 30px;margin-bottom: 50px; color: #fff;"><i>"He who knows how to treasure the small things will always find wealth in the details."<br>
+        — Pliny the Elder (Roman historian and naturalist)</i></p>
+    </div>
+
+    <script>
+        const scrollContainer = document.getElementById('coinScrollContainer');
+        const scrollLeftBtn = document.getElementById('scrollLeft');
+        const scrollRightBtn = document.getElementById('scrollRight');
+        let currentItemIndex = 0;
+        const totalItems = scrollContainer.children.length;
+
+        // Function to update the active item class for the flipping effect
+        function updateActiveItemClass() {
+            const items = Array.from(scrollContainer.children);
+            items.forEach((item, index) => {
+                if (index === currentItemIndex) {
+                    item.classList.add('coin-item-active');
+                } else {
+                    item.classList.remove('coin-item-active');
+                }
+            });
+        }
+
+        // Function to scroll the container to a specific item
+        function scrollToItem(index) {
+            if (index >= 0 && index < totalItems) {
+                const itemWidth = scrollContainer.querySelector('.coin-item').offsetWidth;
+                scrollContainer.scrollLeft = index * itemWidth;
+                currentItemIndex = index;
+                updateActiveItemClass(); // Update active class after scroll
+            }
+        }
+
+        // Function to scroll items based on direction
+        function scrollItems(direction) {
+            if (direction === 'left') {
+                scrollToItem(currentItemIndex - 1);
+            } else {
+                scrollToItem(currentItemIndex + 1);
+            }
+        }
+
+        // Event listeners for on-screen arrows
+        scrollLeftBtn.addEventListener('click', () => scrollItems('left'));
+        scrollRightBtn.addEventListener('click', () => scrollItems('right'));
+
+        // Event listener for keyboard arrows
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowLeft') {
+                scrollItems('left');
+            } else if (event.key === 'ArrowRight') {
+                scrollItems('right');
+            }
+        });
+
+        // Function to show a custom message box (no change, as per previous instructions)
+        function showMessageBox(message) {
+            const messageBox = document.createElement('div');
+            messageBox.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background-color: #333;
+                color: white;
+                padding: 20px;
+                border-radius: 8px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                z-index: 1000;
+                font-size: 18px;
+                text-align: center;
+                opacity: 0;
+                transition: opacity 0.3s ease-in-out;
+            `;
+            messageBox.textContent = message;
+            document.body.appendChild(messageBox);
+
+            // Fade in
+            setTimeout(() => {
+                messageBox.style.opacity = 1;
+            }, 10);
+
+            // Fade out and remove
+            setTimeout(() => {
+                messageBox.style.opacity = 0;
+                messageBox.addEventListener('transitionend', () => messageBox.remove());
+            }, 2000); // Message visible for 2 seconds
+        }
+
+        // Placeholder functions for Add to Cart/Wishlist (no change, as per previous instructions)
+        function addToCart(itemName) {
+            showMessageBox("Please go to the homepage to add " + itemName + " to your cart.");
+        }
+
+        function addToWishlist(itemName) {
+            showMessageBox("Please go to the homepage to add " + itemName + " to your wishlist.");
+        }
+
+        // Initialize scroll position to the first item and set active class
+        window.addEventListener('load', () => {
+            scrollToItem(0); // This will also call updateActiveItemClass
+        });
+    </script>
+</body>
+</html>

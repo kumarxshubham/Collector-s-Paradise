@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collector's Paradise - Antiques</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;700italic&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            /* New background image: map3.jpg */
+            background-image: url('map3.jpg');
+            background-size: cover; /* Cover the entire page */
+            background-position: center; /* Center the image */
+            background-attachment: fixed; /* Keep the image fixed when scrolling */
+            color: #333; /* Default text color for readability against background */
+        }
+
+        .header-section {
+            text-align: center;
+            margin-top: 60px;
+            color: #FFFFFF; /* Header text color white */
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.9); /* Stronger shadow for readability */
+        }
+
+        .header-section img {
+            width: 20%;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .quote-section {
+            text-align: center;
+            margin-top: 40px;
+            margin-bottom: 30px;
+            color: #FFFFFF; /* Quote text color white */
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.9); /* Stronger shadow for readability */
+        }
+
+        .quote-section p {
+            font-size: 20px;
+            line-height: 30px;
+            margin-bottom: 0;
+        }
+
+        hr {
+            border: 0;
+            height: 2px;
+            background: rgba(204, 204, 204, 0.5); /* Semi-transparent hr */
+            margin: 40px auto; /* Increased margin for better separation */
+            width: 80%;
+        }
+
+        /* --- Horizontal Scroll Container for Antique Items --- */
+        .scroll-container-wrapper {
+            position: relative;
+            width: 90%;
+            max-width: 600px; /* Increased max width to make cards wider */
+            margin: 60px auto 60px auto; /* Increased margin-top and margin-bottom for more space */
+            padding: 20px 0; /* Vertical padding inside wrapper */
+            perspective: 1000px; /* For 3D transformations */
+        }
+
+        .scroll-container {
+            display: flex;
+            overflow-x: hidden; /* Hide default scrollbar */
+            scroll-behavior: smooth; /* Smooth scrolling for arrows */
+            padding-bottom: 20px; /* Space for potential scrollbar if visible */
+            -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+            scrollbar-width: none; /* Hide scrollbar for Firefox */
+            scroll-snap-type: x mandatory; /* Enable snapping to items */
+        }
+
+        /* Hide scrollbar for Chrome, Safari, Opera */
+        .scroll-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Styling for each antique item as a card */
+        .watch-item-card {
+            flex: 0 0 100%; /* Make each item take up 100% of the container width */
+            scroll-snap-align: center; /* Snap to the center of the item */
+            background-color: rgba(240, 240, 240, 0.6); /* Transparent grey */
+            border: 1px solid #8B4513; /* Brown border */
+            border-radius: 25px; /* Rounded corners */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), /* Soft shadow for card effect */
+                        0 0 15px 5px rgba(139, 69, 19, 0.7), /* Brown glow */
+                        0 0 25px 10px rgba(139, 69, 19, 0.5); /* Wider brown glow */
+            padding: 20px;
+            margin: 0; /* No margin between items as they take full width */
+            max-width: 100%; /* Ensure it respects parent's max-width */
+            text-align: center;
+            box-sizing: border-box; /* Include padding in width */
+            transition: transform 0.6s ease-in-out, box-shadow 0.3s ease-in-out; /* Smooth transition for flipping effect and glow */
+            transform-style: preserve-3d; /* Preserve 3D space for children during transform */
+            transform: rotateY(10deg); /* Default slight tilt for non-active items */
+            position: relative; /* Needed for positioning the number */
+        }
+
+        /* Active item styling for flipping effect */
+        .watch-item-card.watch-item-active {
+            transform: rotateY(0deg) scale(1.05); /* Straighten and slightly enlarge the active item */
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2), /* Enhanced shadow for active card */
+                        0 0 25px 8px rgba(139, 69, 19, 1), /* Stronger brown glow */
+                        0 0 40px 15px rgba(139, 69, 19, 0.8); /* Even wider and stronger brown glow */
+        }
+
+        .watch-item-card .card-number {
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #8B4513; /* Brown color for the number */
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .watch-item-card img {
+            width: 100%;
+            max-width: 400px; /* Adjusted max width for images within cards to fit new card size */
+            height: auto;
+            margin: 20px auto 15px auto;
+            display: block;
+            border-radius: 4px;
+            box-shadow: 0 0 15px 5px rgba(139, 69, 19, 0.7); /* Brown glow around image */
+        }
+
+        .watch-description h2 { /* This H2 style is kept in case you add titles within cards later */
+            font-size: 20px;
+            font-weight: bold;
+            color: #2F4F4F; /* Dark Slate Gray for headings */
+            margin-bottom: 10px;
+        }
+
+        .watch-description p {
+            font-size: 15px; /* Font size for card description */
+            line-height: 1.5;
+            color: #1A1A1A; /* Very dark grey for better visibility */
+            margin-bottom: 15px;
+            text-align: left; /* Align description text to left */
+        }
+
+        /* --- Navigation Arrows --- */
+        .scroll-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            padding: 15px 10px;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 10;
+            border-radius: 50%; /* Make them round */
+            width: 50px; /* Fixed width */
+            height: 50px; /* Fixed height */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .scroll-arrow:hover {
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .scroll-arrow.left {
+            left: -60px; /* Position further left to be outside the wrapper */
+        }
+
+        .scroll-arrow.right {
+            right: -60px; /* Position further right to be outside the wrapper */
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .header-section img {
+                width: 35%;
+            }
+            .quote-section p {
+                font-size: 18px;
+            }
+            .scroll-container-wrapper {
+                max-width: 90%; /* Adjust max width for smaller screens */
+            }
+            .watch-item-card {
+                flex: 0 0 100%; /* Ensure full width on smaller screens too */
+            }
+            .scroll-arrow {
+                padding: 10px 5px;
+                font-size: 20px;
+                width: 40px;
+                height: 40px;
+                left: -45px; /* Adjust arrow position for smaller screens */
+                right: -45px; /* Adjust arrow position for smaller screens */
+            }
+            .watch-item-card .card-number {
+                font-size: 20px;
+                left: 15px;
+            }
+            .watch-description h2 {
+                font-size: 16px; /* Further adjust for very small screens */
+            }
+            .watch-description p {
+                font-size: 14px; /* Further adjust for very small screens */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-section">
+        <img src="logo2.png" alt="Logo">
+    </div>
+
+    <div class="quote-section">
+        <p style="font-size:20px; text-align:center;line-height: 30px;margin-bottom: 50px; "><i>"A room without books is like a body without a soul."<br>— Marcus Tullius Cicero</i></p>
+    </div>
+    <hr><hr>
+
+    <div class="scroll-container-wrapper">
+        <button class="scroll-arrow left" id="scrollLeft">&lt;</button>
+        <div class="scroll-container" id="antiqueScrollContainer">
+
+            <div class="watch-item-card">
+                <span class="card-number">1</span>
+                <img src="antiq1.jpg" alt="War Beads">
+                <div class="watch-description">
+                    <p>"War beads, it was mostly used for war planning in the Roman Empire its made of Brass and its estimated value lies between Rs.2,000 - Rs.5,000. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+
+            <div class="watch-item-card">
+                <span class="card-number">2</span>
+                <img src="antiq2.jpg" alt="Antique Railway Lock">
+                <div class="watch-description">
+                    <p>"An antique railway lock with visible "1878" marking could fetch ₹1,500 to ₹4,000 or more, depending on its specific history, maker, and condition. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+
+            <div class="watch-item-card">
+                <span class="card-number">3</span>
+                <img src="antiq3.jpg" alt="Lala Lajpat Rai 10 Rupee Coin">
+                <div class="watch-description">
+                    <p>"Lala Lajpat Rai 150th Birth Anniversary 2015 ₹10 Uncirculated Coin: While some sources list it around ₹179-₹249, certain listings, particularly for blister-packed or proof condition coins, suggest a value closer to ₹249 or potentially higher for proof sets (around ₹12,000 for a 2-coin proof set with a ₹150 coin). Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+
+            <div class="watch-item-card">
+                <span class="card-number">4</span>
+                <img src="antiq4.jpg" alt="Homi Bhabha 10 Rupee Coin">
+                <div class="watch-description">
+                    <p>"Homi Bhabha 2009 ₹10 Uncirculated Coin: Similar to the other coin, the ₹199-₹249 range appears common for uncirculated pieces. However, some rare listings or proof sets (including a ₹100 coin) could be significantly higher, reaching into the ₹249 range for uncirculated and much more (around ₹21,500) for rare proof sets. Only interested customers Call/WhatsApp:- +917857038826"<br><br><i style="color: red;">* If you wish to add this item to your cart or wishlist, please go to the homepage and search for this item in the search bar.</i></p>
+                </div>
+            </div>
+
+        </div>
+        <button class="scroll-arrow right" id="scrollRight">&gt;</button>
+    </div>
+    <hr><hr>
+    <div style="text-align:center;margin-top: 40px;">
+        <p style="font-size:20px; text-align:center;line-height: 30px;margin-bottom: 50px; color: #000000; background-color: rgba(240, 240, 240, 0.6); padding: 15px; border-radius: 15px;"><i>"Collect things you love, that are authentic to you, and your house becomes your story."<br>— Erin Flett</i></p>
+    </div>
+
+    <script>
+        const scrollContainer = document.getElementById('antiqueScrollContainer');
+        const scrollLeftBtn = document.getElementById('scrollLeft');
+        const scrollRightBtn = document.getElementById('scrollRight');
+        let currentItemIndex = 0;
+        const totalItems = scrollContainer.children.length;
+
+        function updateActiveItemClass() {
+            const items = Array.from(scrollContainer.children);
+            items.forEach((item, index) => {
+                if (index === currentItemIndex) {
+                    item.classList.add('watch-item-active');
+                } else {
+                    item.classList.remove('watch-item-active');
+                }
+            });
+        }
+
+        function scrollToItem(index) {
+            if (index >= 0 && index < totalItems) {
+                scrollContainer.scrollLeft = index * scrollContainer.clientWidth;
+                currentItemIndex = index;
+                updateActiveItemClass();
+            }
+        }
+
+        function scrollItems(direction) {
+            if (direction === 'left') {
+                if (currentItemIndex > 0) {
+                    scrollToItem(currentItemIndex - 1);
+                }
+            } else {
+                if (currentItemIndex < totalItems - 1) {
+                    scrollToItem(currentItemIndex + 1);
+                }
+            }
+        }
+
+        scrollLeftBtn.addEventListener('click', () => scrollItems('left'));
+        scrollRightBtn.addEventListener('click', () => scrollItems('right'));
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowLeft') {
+                scrollItems('left');
+            } else if (event.key === 'ArrowRight') {
+                scrollItems('right');
+            }
+        });
+
+        window.addEventListener('load', () => {
+            scrollToItem(0);
+        });
+    </script>
+</body>
+</html>

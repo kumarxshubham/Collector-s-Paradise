@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collector's Paradise - Categories</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Apply 'Inter' font to the entire body */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Container for the single signboard image and all its buttons */
+        .single-signboard-container {
+            position: relative; /* Essential for positioning the buttons absolutely within it */
+            width: 100%; /* Take full width on small screens */
+            max-width: 950px; /* Further increased maximum width for the signboard */
+            margin: 10px auto 0 auto; /* Adjusted top margin to decrease space from paragraph */
+            text-align: center; /* Center the image and buttons within this container */
+            /* Added a subtle hover effect for the entire signboard area */
+            transition: transform 0.2s ease-in-out;
+        }
+
+        /* Hover effect for the signboard container */
+        .single-signboard-container:hover {
+            transform: scale(1.02); /* Slightly enlarge on hover */
+        }
+
+        /* Styles for the signboard image itself */
+        .main-signboard-image {
+            width: 100%; /* Make the image fill its container */
+            height: auto; /* Maintain aspect ratio */
+            display: block; /* Remove any extra space below the image */
+        }
+
+        /* Overlay for the buttons, positioned on top of the signboard image */
+        .buttons-overlay {
+            position: absolute; /* Position the overlay relative to the signboard container */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex; /* Use flexbox to arrange buttons vertically */
+            flex-direction: column; /* Stack buttons vertically */
+            justify-content: center; /* Center buttons vertically */
+            align-items: center; /* Center buttons horizontally */
+            padding: 2% 5% 13% 5%; /* Adjusted padding: decreased top, increased bottom to shift buttons up and center them better */
+            box-sizing: border-box; /* Include padding in the element's total width and height */
+            gap: 5px; /* Add a small gap between flex items (buttons) */
+        }
+
+        /* Styles for each button inside the signboard */
+        .buttons-overlay a {
+            /* These styles are now controlled by the CSS class */
+            font-size: 17px; /* Decreased font size for the buttons */
+            background-color: rgba(255, 255, 255, 0.2); /* Transparent white for glassy effect */
+            padding: 10px 28px; /* Decreased padding for the buttons */
+            color: white;
+            text-decoration: none;
+            white-space: nowrap; /* Prevent text from wrapping */
+            border-radius: 5px; /* Added for a slightly rounded button look */
+            display: inline-block; /* Ensures the link behaves like a button */
+            border: 2px solid white; /* Added white border */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Subtle shadow for depth/glassy effect */
+            backdrop-filter: blur(5px); /* Apply blur effect behind the element (modern browsers) */
+            -webkit-backdrop-filter: blur(5px); /* Safari support */
+            width: auto; /* Allow buttons to size based on content */
+            max-width: 90%; /* Ensure buttons don't overflow on smaller screens */
+        }
+
+        /* Responsive adjustments for smaller screens (e.g., mobile devices) */
+        @media (max-width: 640px) {
+            .single-signboard-container {
+                max-width: 600px; /* Adjusted max width for better fit on small screens */
+            }
+            .buttons-overlay {
+                padding: 5% 5% 18% 5%; /* Adjust padding for smaller screens */
+                gap: 3px; /* Smaller gap on mobile */
+            }
+            .buttons-overlay a {
+                font-size: 14px; /* Further reduce font size for very small screens */
+                padding: 8px 22px; /* Further adjust padding for very small screens */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div style="text-align:center; margin-top: 40px;">
+        <img style="width: 25%; display: block; margin-left: auto; margin-right: auto;" src="logo2.png" alt="Logo">
+    </div>
+
+    <div style="text-align:center; margin-top: 40px;">
+        <a style="padding-right: 20px; text-decoration:none; color:#000;" href="#">Home</a>
+        <a style="padding-right: 20px; text-decoration:none; color:#000;" href="#">About</a>
+        <a style="padding-right: 20px; text-decoration:none; color:#000;" href="#">Services</a>
+        <a style="padding-right: 20px; text-decoration:none; color:#000;" href="#">Contactus</a>
+    </div>
+
+    <h1 style="font-size:50px; text-align:center; color:#5C4033;">Categories we deal in!!</h1>
+
+    <p style="font-size:20px; text-align:center; line-height: 30px; margin-bottom: 20px; font-style: italic;">Step into Collector’s Paradise, your exclusive gateway to Old Coins, Vintage Watches, Old Documents, and Antique Items.<br> Click below and let history meet sophistication :-</p>
+
+    <div class="single-signboard-container">
+        <img src="sign.jpg" alt="Main Categories Signboard" class="main-signboard-image">
+        
+        <div class="buttons-overlay">
+            <a href="coins.html">Old Coins</a>
+            <a href="vintagewatches.html">Vintage Watches</a>
+            <a href="documents.html">Old Documents</a>
+            <a href="antiques.html">Antique Items</a>
+        </div>
+    </div>
+<hr>
+
+<p style="font-size:20px; text-align:center; line-height: 30px; margin-bottom: 20px; font-style: italic;">Shop till you Pop! And may your Wallet cry Joyfully...!!</p>
+<hr>
+<hr>
+
+</body>
+</html>
