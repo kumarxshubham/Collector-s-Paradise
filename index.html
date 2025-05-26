@@ -88,13 +88,21 @@
             box-shadow: 0 0 15px rgba(0,0,0,0.15);
         }
 
+        .gallery {
+            display: flex; /* This is good for side-by-side */
+            flex-wrap: wrap; /* Allows wrapping to next line */
+            justify-content: center; /* Centers items when they wrap */
+            gap: 15px; /* Added gap between images for better spacing */
+        }
+
         .gallery img {
             width: 30%;
             padding: 6px;
             border-radius: 10px;
-            border: 4px solid #FFD700;
-            background-color: #fffbea;
-            box-shadow: 0 0 14px rgba(255, 215, 0, 0.7);
+            border: 4px solid #FFD700; /* Yellow border */
+            background-color: #fffbea; /* Light yellow background */
+            box-shadow: 0 0 14px rgba(255, 215, 0, 0.7); /* Yellow glow/shadow */
+            box-sizing: border-box; /* Include padding and border in the width */
         }
 
         .btn, .video-btn {
@@ -657,7 +665,7 @@
 
         @media (max-width: 768px) {
             .gallery img {
-                width: 90%;
+                width: 90%; /* On smaller screens, make images wider to fit */
             }
 
             .logo-video, .brown-video {
@@ -665,8 +673,10 @@
             }
 
             .neumorphic-card {
-                height: 500px; /* Adjusted height for smaller screens */
+                height: auto; /* Changed to auto for better content fitting */
+                min-height: 400px; /* Added a minimum height */
                 max-width: 90%; /* Adjusted max width for smaller screens */
+                padding: 10px; /* Added padding for mobile */
             }
 
             .nav-links {
@@ -790,11 +800,11 @@
 
                 <h1>Video of items we deal in!!</h1>
                 <button class="video-btn" onclick="document.getElementById('video1').style.display='block'">Watch Video</button>
-                <video id="video1" class="brown-video" src="vd/vdo1.mp4" controls></video>
+                <video id="video1" class="brown-video" src="vdo1.mp4" controls></video>
 
                 <h1>Great Deals for Old Currencies!!</h1>
                 <button class="video-btn" onclick="document.getElementById('video2').style.display='block'">Watch Deal</button>
-                <video id="video2" class="brown-video" src="vd1/vdo2.mp4" controls></video>
+                <video id="video2" class="brown-video" src="vdo2.mp4" controls></video>
 
                 <hr><hr>
                 <p class="centered-paragraph"><i>"काल का चक्र निरंतर चलता रहता है, यह किसी के किसी के लिए नहीं रुकता।"<br>— Shri Krishna</i></p>
