@@ -29,43 +29,47 @@
             background: linear-gradient(145deg, #d4d4d4, #f8f8f8);
             box-shadow: 9px 9px 16px #bebebe, 9px 9px 16px #ffffff;
             border-radius: 20px;
-            width: 70%; /* Further decreased width */
-            max-width: 300px; /* Further decreased max-width */
+            width: 85%;
+            max-width: 320px; /* Slightly increased max-width */
             text-align: center;
             position: fixed;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
             perspective: 1000px;
-            overflow: hidden;
-            padding: 0px; /* Further decreased padding */
-            height: 520px; /* Further decreased height */
-            max-height: 85vh; /* Adjusted max-height */
+            overflow-y: hidden; /* Ensure no scrolling */
+            padding: 15px; /* Increased padding */
+            height: auto;
+            min-height: 470px; /* Increased minimum height to accommodate content and spacing */
+            max-height: 90vh; /* Adjusted max-height */
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
+            box-sizing: border-box;
         }
 
         .neumorphic-input {
-            width: 85%;
-            padding: 9px;
-            margin-bottom: 5px;
+            width: 90%;
+            padding: 6px;
+            margin-bottom: 4px;
             border: none;
             border-radius: 10px;
             background: #f0f0f0;
             box-shadow: inset 4px 4px 8px #ccc, inset -4px -4px 8px #fff;
-            font-size: 14px;
+            font-size: 10px;
+            box-sizing: border-box;
         }
 
         .neumorphic-button {
-            margin-top: 7px;
-            margin-bottom: 7px;
-            padding: 10px 20px;
+            margin-top: 4px;
+            margin-bottom: 4px;
+            padding: 6px 12px;
             border: none;
             border-radius: 10px;
             background: #e0e0e0;
             box-shadow: 6px 6px 12px #bebebe, -6px -6px 12px #ffffff;
-            font-size: 14px;
+            font-size: 10px;
             cursor: pointer;
             transition: 0.3s;
         }
@@ -74,7 +78,6 @@
             transform: translateY(-2px);
         }
 
-        /* Modified: Use display: none !important for stronger hiding */
         .hidden {
             display: none !important;
         }
@@ -89,20 +92,20 @@
         }
 
         .gallery {
-            display: flex; /* This is good for side-by-side */
-            flex-wrap: wrap; /* Allows wrapping to next line */
-            justify-content: center; /* Centers items when they wrap */
-            gap: 15px; /* Added gap between images for better spacing */
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
         }
 
         .gallery img {
             width: 30%;
             padding: 6px;
             border-radius: 10px;
-            border: 4px solid #FFD700; /* Yellow border */
-            background-color: #fffbea; /* Light yellow background */
-            box-shadow: 0 0 14px rgba(255, 215, 0, 0.7); /* Yellow glow/shadow */
-            box-sizing: border-box; /* Include padding and border in the width */
+            border: 4px solid #FFD700;
+            background-color: #fffbea;
+            box-shadow: 0 0 14px rgba(255, 215, 0, 0.7);
+            box-sizing: border-box;
         }
 
         .btn, .video-btn {
@@ -242,14 +245,17 @@
         .centered-paragraph {
             text-align: center;
             font-family: Garamond, serif;
-            font-size: 1.6em; /* Increased font size */
+            font-size: 1.6em;
             color: #333;
         }
 
+        /* Adjusted font sizes for main headings */
         h1 {
             text-align: center;
             font-family: Cambria, serif;
             color: maroon;
+            font-size: 2.5em; /* Increased font size for main headings */
+            margin-bottom: 20px; /* Added margin for spacing */
         }
 
         .logout-btn {
@@ -297,7 +303,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 0 10px; /* Adjusted padding */
+            padding: 10px; /* Increased padding for form-box */
             box-sizing: border-box;
         }
 
@@ -310,40 +316,54 @@
             text-decoration: none;
             font-weight: bold;
             cursor: pointer;
-            margin-top: 3px;
-            font-size: 0.9em;
+            margin-top: 10px; /* Increased margin-top for space from button */
+            margin-bottom: 15px; /* Added margin-bottom for space from bottom outline */
+            font-size: 0.9em; /* Increased font size for better visibility */
         }
         .register-link:hover, .login-link:hover {
             text-decoration: underline;
         }
 
-        .form-box img {
-            width: 120px; /* Further adjusted logo size within form */
-            margin-bottom: 10px;
+        /* New styles for the text logo */
+        .text-logo {
+            font-family: cursive;
+            font-size: 2.2em;
+            color: goldenrod;
+            font-weight: bold;
+            text-shadow:
+                -1px -1px 0 #8B4513,
+                1px -1px 0 #8B4513,
+                -1px 1px 0 #8B4513,
+                1px 1px 0 #8B4513;
+            margin-top: 25px; /* Increased margin-top for space from top outline */
+            margin-bottom: 4px;
+            line-height: 1.1;
         }
 
         .form-box h1 {
             margin-top: 0;
-            margin-bottom: 10px;
+            margin-bottom: 4px;
+            font-size: 0.85em;
         }
 
         #captcha-container {
-            margin-top: 7px;
-            padding: 7px;
+            margin-top: 4px;
+            padding: 3px;
             border-radius: 10px;
             background: #f0f0f0;
             box-shadow: inset 2px 2px 5px #ccc, inset -2px -2px 5px #fff;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 3px;
-            width: 90%;
+            gap: 1px;
+            width: 95%;
+            max-width: 180px;
             box-sizing: border-box;
-            margin-bottom: 7px;
+            margin-bottom: 4px;
         }
 
         #captcha-prompt {
-            font-size: 0.9em;
+            font-size: 0.65em;
             font-weight: bold;
             color: #333;
             margin-top: 0;
@@ -351,36 +371,36 @@
         }
 
         #joke-input {
-            width: 95%;
-            padding: 5px;
+            width: 90%;
+            padding: 4px;
             border: 1px solid #ddd;
             border-radius: 5px;
-            font-size: 0.8em;
+            font-size: 0.6em;
             text-align: center;
             box-sizing: border-box;
         }
 
         #captcha-feedback {
             color: red;
-            font-size: 0.75em;
-            height: 1.1em;
+            font-size: 0.5em;
+            height: 0.6em;
             margin-top: 0;
             margin-bottom: 0px;
         }
 
         #stan-character {
-            width: 65px;
-            height: 65px;
+            width: 80px; /* Increased size for better visibility */
+            height: 80px; /* Increased size for better visibility */
             object-fit: contain;
             border: 3px solid #999;
             transition: border-color 0.3s ease-in-out;
-            margin-bottom: 3px;
+            margin-bottom: 1px;
         }
         #tell-stan-button {
-            margin-top: 4px;
-            margin-bottom: 4px;
-            padding: 7px 15px;
-            font-size: 0.85em;
+            margin-top: 1px;
+            margin-bottom: 1px;
+            padding: 3px 7px;
+            font-size: 0.6em;
         }
 
         /* --- SEARCH RESULT STYLES --- */
@@ -431,7 +451,6 @@
             margin-bottom: 10px;
             box-shadow: 3px 3px 6px rgba(0,0,0,0.1);
             background-color: #fff;
-            /* Removed cursor: pointer; as view image button is removed */
         }
 
         .item-card h3 {
@@ -449,7 +468,7 @@
 
         .item-card .item-price {
             font-weight: bold;
-            color: #008000; /* Green for price */
+            color: #008000;
             margin-top: 5px;
             font-size: 1em;
         }
@@ -479,7 +498,7 @@
         }
 
         .item-card .item-actions .add-to-cart-btn {
-            background-color: #4CAF50; /* Green */
+            background-color: #4CAF50;
             color: white;
         }
         .item-card .item-actions .add-to-cart-btn:hover:not(:disabled) {
@@ -491,7 +510,7 @@
         }
 
         .item-card .item-actions .view-cart-btn {
-            background-color: #007bff; /* Blue */
+            background-color: #007bff;
             color: white;
         }
         .item-card .item-actions .view-cart-btn:hover {
@@ -499,7 +518,7 @@
         }
 
         .item-card .item-actions .add-to-wishlist-btn {
-            background-color: #f44336; /* Red */
+            background-color: #f44336;
             color: white;
         }
         .item-card .item-actions .add-to-wishlist-btn:hover:not(:disabled) {
@@ -511,17 +530,13 @@
         }
 
         .item-card .item-actions .added-to-wishlist-btn {
-            background-color: #ff9800; /* Orange */
+            background-color: #ff9800;
             color: white;
         }
         .item-card .item-actions .added-to-wishlist-btn:hover {
             background-color: #e68a00;
         }
 
-        /* Removed styling for .item-card .item-actions .view-image-btn */
-
-
-        /* Cart and Wishlist Sections */
         .cart-wishlist-section {
             background-color: rgba(255, 255, 255, 0.95);
             padding: 25px;
@@ -539,7 +554,7 @@
             justify-content: space-between;
             border-bottom: 1px solid #eee;
             padding: 10px 0;
-            flex-wrap: wrap; /* Allow wrapping on smaller screens */
+            flex-wrap: wrap;
         }
 
         .cart-item:last-child, .wishlist-item:last-child {
@@ -557,7 +572,7 @@
         .cart-item-details, .wishlist-item-details {
             flex-grow: 1;
             text-align: left;
-            margin-bottom: 5px; /* Add some space below details on wrap */
+            margin-bottom: 5px;
         }
 
         .cart-item-details h4, .wishlist-item-details h4 {
@@ -576,27 +591,24 @@
             font-weight: bold;
             color: #008000;
             margin-left: 15px;
-            white-space: nowrap; /* Prevent price from wrapping */
+            white-space: nowrap;
         }
 
-        .cart-item .remove-btn, .wishlist-item .remove-btn { /* Removed .view-image-btn-small from selector */
-            background-color: #dc3545; /* Red for remove */
+        .cart-item .remove-btn, .wishlist-item .remove-btn {
+            background-color: #dc3545;
             color: white;
             border: none;
             padding: 5px 10px;
             border-radius: 5px;
             cursor: pointer;
-            margin-left: 10px; /* Adjusted margin */
+            margin-left: 10px;
             transition: background-color 0.2s ease;
-            font-size: 0.85em; /* Smaller font for these buttons */
+            font-size: 0.85em;
         }
 
         .cart-item .remove-btn:hover, .wishlist-item .remove-btn:hover {
             background-color: #c82333;
         }
-
-        /* Removed styling for small view image button in cart/wishlist */
-
 
         .cart-total {
             margin-top: 20px;
@@ -607,21 +619,19 @@
             padding-top: 15px;
         }
 
-        /* Image Modal Styles */
         #image-modal {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.85); /* Darker overlay */
+            background-color: rgba(0, 0, 0, 0.85);
             display: flex;
             justify-content: center;
             align-items: center;
-            z-index: 1000; /* Ensure it's on top */
-            backdrop-filter: blur(5px); /* Optional blur effect */
-            /* IMPORTANT: Initially hide the modal using display: none */
-            display: none; /* This will be toggled by JS */
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+            display: none;
         }
 
         #image-modal-content {
@@ -636,9 +646,9 @@
         #modal-image {
             max-width: 100%;
             max-height: 100%;
-            object-fit: contain; /* Ensure image fits within bounds */
+            object-fit: contain;
             border-radius: 10px;
-            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5); /* White glow effect */
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
         }
 
         #close-image-modal {
@@ -665,7 +675,7 @@
 
         @media (max-width: 768px) {
             .gallery img {
-                width: 90%; /* On smaller screens, make images wider to fit */
+                width: 90%;
             }
 
             .logo-video, .brown-video {
@@ -673,10 +683,17 @@
             }
 
             .neumorphic-card {
-                height: auto; /* Changed to auto for better content fitting */
-                min-height: 400px; /* Added a minimum height */
-                max-width: 90%; /* Adjusted max width for smaller screens */
-                padding: 10px; /* Added padding for mobile */
+                width: 95%; /* Even wider on small screens */
+                min-height: 400px; /* Adjusted minimum height for mobile */
+                padding: 10px; /* Adjusted padding for mobile */
+            }
+
+            .neumorphic-input {
+                width: 95%; /* Wider inputs on small screens */
+            }
+
+            #captcha-container {
+                width: 98%; /* Wider captcha container */
             }
 
             .nav-links {
@@ -706,13 +723,13 @@
                 margin-left: 0;
                 align-self: flex-end;
             }
-            .cart-item .remove-btn, .wishlist-item .remove-btn { /* Removed .view-image-btn-small from selector */
+            .cart-item .remove-btn, .wishlist-item .remove-btn {
                 margin-left: 0;
-                margin-top: 5px; /* Add margin for stacked buttons */
-                width: 100%; /* Full width for buttons */
+                margin-top: 5px;
+                width: 100%;
             }
             .cart-item .cart-item-details, .wishlist-item .wishlist-item-details {
-                width: 100%; /* Ensure details take full width */
+                width: 100%;
             }
         }
     </style>
@@ -726,7 +743,7 @@
     <div id="login-section" class="neumorphic-card">
         <div class="form-container">
             <div class="form-box login">
-                <img src="logo2.png" alt="Logo">
+                <div class="text-logo">Collector's<br>Paradise</div>
                 <h1>Login</h1>
                 <input type="text" id="username" class="neumorphic neumorphic-input" placeholder="Username">
                 <input type="password" id="password" class="neumorphic neumorphic-input" placeholder="Password">
@@ -743,7 +760,7 @@
             </div>
 
             <div class="form-box register">
-                <img src="logo2.png" alt="Logo">
+                <div class="text-logo">Collector's<br>Paradise</div>
                 <h1>Register</h1>
                 <input type="text" id="reg-username" class="neumorphic neumorphic-input" placeholder="Username">
                 <input type="email" id="reg-email" class="neumorphic neumorphic-input" placeholder="Email">
@@ -772,10 +789,9 @@
         </div>
 
         <div id="original-main-content">
-            <h1>Collector's Paradise</h1>
-            <p class="centered-paragraph"><i>The goal of a numismatics collector is to collect, study, and preserve coins,
+            <h1 style="font-size: 3em;">Collector's Paradise</h1> <p class="centered-paragraph"><i>The goal of a numismatics collector is to collect, study, and preserve coins,
                 currency, and related objects for their historical, artistic, cultural, and monetary value.<br>
-                They aim to build a meaningful collection that reflects their interests, such as specific time periods, countries, or rare items.</i></p>
+                They aim to build a meaningful collection that. reflects their interests, such as specific time periods, countries, or rare items.</i></p>
             <hr>
             <div id="standalone-search-container">
                 <div class="search-container">
@@ -791,18 +807,16 @@
 
             <div class="image-section">
                 <hr>
-                <h1>Items we deal in!!</h1>
-                <div class="gallery">
+                <h1 style="font-size: 2.5em;">Items we deal in!!</h1> <div class="gallery">
                     <img src="coins01.jpg" alt="Coins">
                     <img src="HMTscaled.jpg" alt="Watch">
                     <img src="registry_jqz8.jpg" alt="Registry">
                 </div>
 
-                <h1>Video of items we deal in!!</h1>
-                <button class="video-btn" onclick="document.getElementById('video1').style.display='block'">Watch Video</button>
+                <h1 style="font-size: 2.5em;">Video of items we deal in!!</h1> <button class="video-btn" onclick="document.getElementById('video1').style.display='block'">Watch Video</button>
                 <video id="video1" class="brown-video" src="vdo1.mp4" controls></video>
 
-                <h1>Great Deals for Old Currencies!!</h1>
+                <h1 style="font-size: 2.5em;">Great Deals for Old Currencies!!</h1>
                 <button class="video-btn" onclick="document.getElementById('video2').style.display='block'">Watch Deal</button>
                 <video id="video2" class="brown-video" src="vdo2.mp4" controls></video>
 
@@ -1095,17 +1109,6 @@
             },
             {
                 id: 'coin22',
-                name: 'Azad Hind Coin (1947)',
-                type: 'Old Coins',
-                description: 'A coin associated with the Azad Hind (Free India) provisional government, symbolizing a key part of India\'s struggle for independence.',
-                keywords: 'azad hind coin 1947 free india provisional government indian independence historical non currency',
-                imageUrl: 'coin21.jpg',
-                link: 'categories.html#azad-hind',
-                price: 950.00,
-                quantityAvailable: 1
-            },
-            {
-                id: 'coin23',
                 name: 'Victoria Empress Calcutta Mint 1/4 Anna (AD 1897)',
                 type: 'Old Coins',
                 description: 'A bronze 1/4 Anna coin from the Calcutta Mint, British India, featuring Queen Victoria as Empress.',
@@ -1116,7 +1119,7 @@
                 quantityAvailable: 1
             },
             {
-                id: 'coin24',
+                id: 'coin23',
                 name: 'George V King Emperor Coin, 1 Rupee India (1947)',
                 type: 'Old Coins',
                 description: 'A 1 Rupee coin from British India, issued in 1947, featuring King George V as King Emperor.',
@@ -1127,9 +1130,20 @@
                 quantityAvailable: 1
             },
             {
+                id: 'coin24',
+                name: '1 Rupee India (1947)',
+                type: 'Old Coins',
+                description: 'This coin, minted in the final year of British rule, is valued at around ₹99 in good condition, but some can be worth more. Only interested customers Call/WhatsApp:- +917857038826',
+                keywords: '1 rupee india 1947 british india silver currency old coin',
+                imageUrl: 'coin24.jpg',
+                link: 'categories.html#1947-rupee',
+                price: 99.00,
+                quantityAvailable: 1
+            },
+            {
                 id: 'coin25',
                 name: 'Rupee (1840 C) Victoria India-British',
-                type: 'Old Coins',
+            type: 'Old Coins',
                 description: 'A silver Rupee coin from British India, issued in 1840 during Queen Victoria\'s reign.',
                 keywords: 'rupee 1840 c victoria india british silver currency old coin',
                 imageUrl: 'coin25.jpg',
@@ -1575,8 +1589,7 @@
             const tellStanButton = document.getElementById("tell-stan-button");
 
             if (jokeAttempts >= MAX_JOKE_ATTEMPTS) {
-                captchaFeedback.style.color = "red";
-                captchaFeedback.textContent = "You've run out of attempts. Please refresh the page.";
+                alert("You've run out of attempts. Please refresh the page.");
                 tellStanButton.disabled = true;
                 stanCharacter.src = "captcha_stan.png";
                 stanCharacter.style.borderColor = "darkred";
@@ -1746,7 +1759,7 @@
                     itemCard.classList.add('item-card');
 
                     const isInCart = cart.some(cartItem => cartItem.id === item.id);
-                    const isInWishlist = wishlist.some(wishlistItem => wishlistItem.id === item.id);
+                    const isInWishlist = wishlist.some(wishlistItem => wishlistItem.id === wishlistItem.id);
                     const isAvailable = item.quantityAvailable > 0;
 
                     itemCard.innerHTML = `
@@ -1883,7 +1896,7 @@
                     </div>
                     <span class="cart-item-price">₹${(item.price * item.quantity).toFixed(2)}</span>
                     <button class="remove-btn" onclick="removeItemFromCart('${item.id}')">Remove</button>
-                `; // Removed view-image-btn-small
+                `;
                 cartList.appendChild(cartItemDiv);
                 total += item.price * item.quantity;
             });
@@ -1906,13 +1919,12 @@
                 updateCartAndWishlistCounts();
                 alert(`${item.name} added to wishlist!`);
 
-                // Update button in search results if visible
                 const wishlistBtn = document.getElementById(`wishlist-btn-${itemId}`);
                 if (wishlistBtn) {
                     wishlistBtn.textContent = 'Added to Wishlist';
                     wishlistBtn.classList.remove('add-to-wishlist-btn');
                     wishlistBtn.classList.add('added-to-wishlist-btn');
-                    wishlistBtn.disabled = true; // Disable after adding to wishlist
+                    wishlistBtn.disabled = true;
                 }
             } else {
                 alert("Item not found!");
@@ -1926,9 +1938,8 @@
                 localStorage.setItem('wishlist', JSON.stringify(wishlist));
                 updateCartAndWishlistCounts();
                 alert("Item removed from wishlist.");
-                viewWishlist(); // Re-render wishlist after removal
+                viewWishlist();
 
-                // Re-enable/reset button in search results if visible
                 const wishlistBtn = document.getElementById(`wishlist-btn-${itemId}`);
                 if (wishlistBtn) {
                     wishlistBtn.textContent = 'Add to Wishlist';
@@ -1942,7 +1953,7 @@
         function viewWishlist() {
             showSection('wishlist-section');
             const wishlistList = document.getElementById('wishlist-items-list');
-            wishlistList.innerHTML = ''; // Clear previous wishlist items
+            wishlistList.innerHTML = '';
 
             if (wishlist.length === 0) {
                 wishlistList.innerHTML = '<p>Your wishlist is empty.</p>';
@@ -1960,28 +1971,22 @@
                     </div>
                     <span class="wishlist-item-price">₹${item.price.toFixed(2)}</span>
                     <button class="remove-btn" onclick="removeItemFromWishlist('${item.id}')">Remove</button>
-                `; // Removed view-image-btn-small
+                `;
                 wishlistList.appendChild(wishlistItemDiv);
             });
         }
 
-
-        // --- Image Modal Functions ---
-        // These functions are still present but will not be called from item cards
-        // if the "View Image" buttons are removed. They are kept in case other parts
-        // of your application might use them, or for future re-implementation.
         function showImageModal(imageUrl) {
             const modal = document.getElementById('image-modal');
             const modalImage = document.getElementById('modal-image');
             modalImage.src = imageUrl;
-            modal.style.display = 'flex'; // Show the modal
+            modal.style.display = 'flex';
         }
 
         function closeImageModal(event) {
-            // Check if the click occurred directly on the modal background or the close button
             if (event.target === event.currentTarget || event.target.id === 'close-image-modal') {
-                document.getElementById('image-modal').style.display = 'none'; // Hide the modal
-                document.getElementById('modal-image').src = ''; // Clear the image src
+                document.getElementById('image-modal').style.display = 'none';
+                document.getElementById('modal-image').src = '';
             }
         }
 
