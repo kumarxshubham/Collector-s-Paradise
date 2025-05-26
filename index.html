@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Collector's Paradise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
     <style>
         body {
             margin: 0;
@@ -27,8 +29,8 @@
             background: linear-gradient(145deg, #d4d4d4, #f8f8f8);
             box-shadow: 9px 9px 16px #bebebe, 9px 9px 16px #ffffff;
             border-radius: 20px;
-            width: 90%;
-            max-width: 400px;
+            width: 70%; /* Further decreased width */
+            max-width: 300px; /* Further decreased max-width */
             text-align: center;
             position: fixed;
             top: 50%;
@@ -36,9 +38,9 @@
             transform: translate(-50%, -50%);
             perspective: 1000px;
             overflow: hidden;
-            padding: 10px;
-            height: 640px;
-            max-height: 95vh;
+            padding: 0px; /* Further decreased padding */
+            height: 520px; /* Further decreased height */
+            max-height: 85vh; /* Adjusted max-height */
             display: flex;
             align-items: center;
             justify-content: center;
@@ -287,7 +289,7 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 0 10px;
+            padding: 0 10px; /* Adjusted padding */
             box-sizing: border-box;
         }
 
@@ -308,7 +310,7 @@
         }
 
         .form-box img {
-            width: 170px;
+            width: 120px; /* Further adjusted logo size within form */
             margin-bottom: 10px;
         }
 
@@ -421,7 +423,7 @@
             margin-bottom: 10px;
             box-shadow: 3px 3px 6px rgba(0,0,0,0.1);
             background-color: #fff;
-            cursor: pointer; /* Indicate clickable image */
+            /* Removed cursor: pointer; as view image button is removed */
         }
 
         .item-card h3 {
@@ -508,14 +510,7 @@
             background-color: #e68a00;
         }
 
-        /* New button for viewing image */
-        .item-card .item-actions .view-image-btn {
-            background-color: #6c757d; /* Grey */
-            color: white;
-        }
-        .item-card .item-actions .view-image-btn:hover {
-            background-color: #5a6268;
-        }
+        /* Removed styling for .item-card .item-actions .view-image-btn */
 
 
         /* Cart and Wishlist Sections */
@@ -576,8 +571,7 @@
             white-space: nowrap; /* Prevent price from wrapping */
         }
 
-        .cart-item .remove-btn, .wishlist-item .remove-btn,
-        .cart-item .view-image-btn-small, .wishlist-item .view-image-btn-small {
+        .cart-item .remove-btn, .wishlist-item .remove-btn { /* Removed .view-image-btn-small from selector */
             background-color: #dc3545; /* Red for remove */
             color: white;
             border: none;
@@ -593,13 +587,7 @@
             background-color: #c82333;
         }
 
-        /* Styling for small view image button in cart/wishlist */
-        .cart-item .view-image-btn-small, .wishlist-item .view-image-btn-small {
-            background-color: #6c757d; /* Grey */
-        }
-        .cart-item .view-image-btn-small:hover, .wishlist-item .view-image-btn-small:hover {
-            background-color: #5a6268;
-        }
+        /* Removed styling for small view image button in cart/wishlist */
 
 
         .cart-total {
@@ -677,7 +665,8 @@
             }
 
             .neumorphic-card {
-                height: 640px;
+                height: 500px; /* Adjusted height for smaller screens */
+                max-width: 90%; /* Adjusted max width for smaller screens */
             }
 
             .nav-links {
@@ -707,8 +696,7 @@
                 margin-left: 0;
                 align-self: flex-end;
             }
-            .cart-item .remove-btn, .wishlist-item .remove-btn,
-            .cart-item .view-image-btn-small, .wishlist-item .view-image-btn-small {
+            .cart-item .remove-btn, .wishlist-item .remove-btn { /* Removed .view-image-btn-small from selector */
                 margin-left: 0;
                 margin-top: 5px; /* Add margin for stacked buttons */
                 width: 100%; /* Full width for buttons */
@@ -802,11 +790,11 @@
 
                 <h1>Video of items we deal in!!</h1>
                 <button class="video-btn" onclick="document.getElementById('video1').style.display='block'">Watch Video</button>
-                <video id="video1" class="brown-video" src="vdo1.mp4" controls></video>
+                <video id="video1" class="brown-video" src="vd/vdo1.mp4" controls></video>
 
                 <h1>Great Deals for Old Currencies!!</h1>
                 <button class="video-btn" onclick="document.getElementById('video2').style.display='block'">Watch Deal</button>
-                <video id="video2" class="brown-video" src="vdo2.mp4" controls></video>
+                <video id="video2" class="brown-video" src="vd1/vdo2.mp4" controls></video>
 
                 <hr><hr>
                 <p class="centered-paragraph"><i>"काल का चक्र निरंतर चलता रहता है, यह किसी के किसी के लिए नहीं रुकता।"<br>— Shri Krishna</i></p>
@@ -826,6 +814,7 @@
             <h1>Your Shopping Cart</h1>
             <div id="cart-items-list"></div>
             <div id="cart-total" class="cart-total"></div>
+            <p style="font-size:0.9em; color:red; font-style:italic; margin-top:10px;">* Payment gateway is currently under service.</p>
             <button class="neumorphic-button" onclick="showSection('original-main-content')" style="margin-top: 20px;">Continue Shopping</button>
         </div>
 
@@ -1751,14 +1740,13 @@
                     const isAvailable = item.quantityAvailable > 0;
 
                     itemCard.innerHTML = `
-                        <img src="${item.imageUrl}" alt="${item.name}" onclick="showImageModal('${item.imageUrl}')">
+                        <img src="${item.imageUrl}" alt="${item.name}">
                         <h3>${item.name}</h3>
                         <p><strong>Type:</strong> ${item.type}</p>
                         <p>${item.description}</p>
                         <p class="item-price">₹${item.price.toFixed(2)}</p>
                         <p class="item-quantity">Quantity: <span id="qty-${item.id}">${item.quantityAvailable}</span> available</p>
                         <div class="item-actions">
-                            <button class="view-image-btn" onclick="showImageModal('${item.imageUrl}')">View Image</button>
                             <button id="cart-btn-${item.id}" class="add-to-cart-btn" onclick="addToCart('${item.id}')" ${isInCart || !isAvailable ? 'disabled' : ''}>
                                 ${isInCart ? 'View Cart' : 'Add to Cart'}
                             </button>
@@ -1884,9 +1872,8 @@
                         <p>Quantity: ${item.quantity}</p>
                     </div>
                     <span class="cart-item-price">₹${(item.price * item.quantity).toFixed(2)}</span>
-                    <button class="view-image-btn-small" onclick="showImageModal('${item.imageUrl}')">View Image</button>
                     <button class="remove-btn" onclick="removeItemFromCart('${item.id}')">Remove</button>
-                `;
+                `; // Removed view-image-btn-small
                 cartList.appendChild(cartItemDiv);
                 total += item.price * item.quantity;
             });
@@ -1962,15 +1949,17 @@
                         <p>${item.description.substring(0, 50)}...</p>
                     </div>
                     <span class="wishlist-item-price">₹${item.price.toFixed(2)}</span>
-                    <button class="view-image-btn-small" onclick="showImageModal('${item.imageUrl}')">View Image</button>
                     <button class="remove-btn" onclick="removeItemFromWishlist('${item.id}')">Remove</button>
-                `;
+                `; // Removed view-image-btn-small
                 wishlistList.appendChild(wishlistItemDiv);
             });
         }
 
 
         // --- Image Modal Functions ---
+        // These functions are still present but will not be called from item cards
+        // if the "View Image" buttons are removed. They are kept in case other parts
+        // of your application might use them, or for future re-implementation.
         function showImageModal(imageUrl) {
             const modal = document.getElementById('image-modal');
             const modalImage = document.getElementById('modal-image');
