@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Collector's Paradise</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #fefbf4;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            min-width: 100vw;
+            min-height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        .neumorphic-card {
+            background: linear-gradient(145deg, #d4d4d4, #f8f8f8);
+            box-shadow: 9px 9px 16px #bebebe, 9px 9px 16px #ffffff;
+            border-radius: 20px;
+            width: 70%; /* Further decreased width */
+            max-width: 300px; /* Further decreased max-width */
+            text-align: center;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            perspective: 1000px;
+            overflow: hidden;
+            padding: 0px; /* Further decreased padding */
+            height: 520px; /* Further decreased height */
+            max-height: 85vh; /* Adjusted max-height */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .neumorphic-input {
+            width: 85%;
+            padding: 9px;
+            margin-bottom: 5px;
+            border: none;
+            border-radius: 10px;
+            background: #f0f0f0;
+            box-shadow: inset 4px 4px 8px #ccc, inset -4px -4px 8px #fff;
+            font-size: 14px;
+        }
+
+        .neumorphic-button {
+            margin-top: 7px;
+            margin-bottom: 7px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            background: #e0e0e0;
+            box-shadow: 6px 6px 12px #bebebe, -6px -6px 12px #ffffff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .neumorphic-button:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Modified: Use display: none !important for stronger hiding */
+        .hidden {
+            display: none !important;
+        }
+
+        .overlay {
+            background-color: rgba(255, 255, 255, 0.88);
+            padding: 40px;
+            margin: 40px auto;
+            max-width: 1000px;
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.15);
+        }
+
+        .gallery img {
+            width: 30%;
+            padding: 6px;
+            border-radius: 10px;
+            border: 4px solid #FFD700;
+            background-color: #fffbea;
+            box-shadow: 0 0 14px rgba(255, 215, 0, 0.7);
+        }
+
+        .btn, .video-btn {
+            font-size: 20px;
+            background-color: red;
+            padding: 5px 35px 15px 35px;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .video-btn {
+            background-color: goldenrod;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .nav-links {
+            text-align: center;
+            margin-top: 40px;
+            backdrop-filter: blur(15px);
+            background-color: rgba(60, 60, 60, 0.2);
+            box-shadow: 0px 0px 30px rgba(60, 60, 60, 0.4);
+            border: 2px solid rgba(100, 100, 100, 0.3);
+            border-radius: 10px;
+            padding: 15px 0;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            width: 90%;
+            max-width: 900px;
+            margin: 40px auto;
+            transition: all 0.3s ease;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            font-size: 18px;
+            text-decoration: none;
+            color: #4682B4;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #b22222;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-links a:hover::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+            transition: left 0.7s ease-in-out;
+            z-index: -1;
+        }
+
+        .nav-links a:hover::after {
+            left: 100%;
+        }
+
+        #standalone-search-container {
+            text-align: center;
+            margin: 20px auto 0;
+            border-radius: 10px;
+            padding: 10px 0;
+            width: 90%;
+            max-width: 900px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .search-container {
+            display: flex;
+            align-items: center;
+            max-width: 300px;
+            width: 100%;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #e0e0e0;
+            box-shadow: inset 2px 2px 5px #bebebe, inset -2px -2px 5px #ffffff;
+            margin: 0;
+        }
+
+        .search-container input {
+            flex-grow: 1;
+            border: none;
+            padding: 8px 12px;
+            font-size: 16px;
+            background: transparent;
+            outline: none;
+            color: #333;
+        }
+
+        .search-container button {
+            border: none;
+            background-color: #4682B4;
+            color: white;
+            padding: 8px 15px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .search-container button:hover {
+            background-color: #b22222;
+        }
+
+        .video-section, .image-section {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .logo-video, .brown-video {
+            max-width: 600px;
+            height: auto;
+            padding: 6px;
+            border-radius: 12px;
+            box-shadow: 0 0 16px rgba(139, 0, 0, 0.8);
+            display: block;
+            margin: auto;
+        }
+
+        .brown-video {
+            display: none;
+        }
+
+        .centered-paragraph {
+            text-align: center;
+            font-family: Garamond, serif;
+            font-size: 1.6em; /* Increased font size */
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            font-family: Cambria, serif;
+            color: maroon;
+        }
+
+        .logout-btn {
+            display: block;
+            margin: 20px auto 10px;
+            padding: 8px 20px;
+            font-size: 16px;
+            border: none;
+            background-color: darkred;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background-color: maroon;
+        }
+
+        .form-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .neumorphic-card.flipped .form-container {
+            transform: rotateY(180deg);
+        }
+
+        .form-box {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0 10px; /* Adjusted padding */
+            box-sizing: border-box;
+        }
+
+        .form-box.register {
+            transform: rotateY(180deg);
+        }
+
+        .register-link, .login-link {
+            color: maroon;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 3px;
+            font-size: 0.9em;
+        }
+        .register-link:hover, .login-link:hover {
+            text-decoration: underline;
+        }
+
+        .form-box img {
+            width: 120px; /* Further adjusted logo size within form */
+            margin-bottom: 10px;
+        }
+
+        .form-box h1 {
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        #captcha-container {
+            margin-top: 7px;
+            padding: 7px;
+            border-radius: 10px;
+            background: #f0f0f0;
+            box-shadow: inset 2px 2px 5px #ccc, inset -2px -2px 5px #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            width: 90%;
+            box-sizing: border-box;
+            margin-bottom: 7px;
+        }
+
+        #captcha-prompt {
+            font-size: 0.9em;
+            font-weight: bold;
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 0;
+        }
+
+        #joke-input {
+            width: 95%;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.8em;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        #captcha-feedback {
+            color: red;
+            font-size: 0.75em;
+            height: 1.1em;
+            margin-top: 0;
+            margin-bottom: 0px;
+        }
+
+        #stan-character {
+            width: 65px;
+            height: 65px;
+            object-fit: contain;
+            border: 3px solid #999;
+            transition: border-color 0.3s ease-in-out;
+            margin-bottom: 3px;
+        }
+        #tell-stan-button {
+            margin-top: 4px;
+            margin-bottom: 4px;
+            padding: 7px 15px;
+            font-size: 0.85em;
+        }
+
+        /* --- SEARCH RESULT STYLES --- */
+        #search-results-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.15);
+            margin: 30px auto;
+            max-width: 900px;
+            width: 90%;
+            text-align: center;
+        }
+
+        #results-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .item-card {
+            background-color: #f0f0f0;
+            border-radius: 15px;
+            box-shadow: 8px 8px 15px #bebebe, -8px -8px 15px #ffffff;
+            padding: 15px;
+            width: 200px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-sizing: border-box;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 4px 4px 10px #bebebe, 4px 4px 10px #ffffff;
+        }
+
+        .item-card img {
+            max-width: 100%;
+            height: 120px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            box-shadow: 3px 3px 6px rgba(0,0,0,0.1);
+            background-color: #fff;
+            /* Removed cursor: pointer; as view image button is removed */
+        }
+
+        .item-card h3 {
+            font-size: 1.1em;
+            color: #333;
+            margin: 10px 0 5px;
+        }
+
+        .item-card p {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 0;
+            text-align: left;
+        }
+
+        .item-card .item-price {
+            font-weight: bold;
+            color: #008000; /* Green for price */
+            margin-top: 5px;
+            font-size: 1em;
+        }
+
+        .item-card .item-quantity {
+            font-size: 0.8em;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .item-card .item-actions {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            width: 100%;
+        }
+
+        .item-card .item-actions button {
+            width: 100%;
+            padding: 8px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background-color 0.2s ease;
+        }
+
+        .item-card .item-actions .add-to-cart-btn {
+            background-color: #4CAF50; /* Green */
+            color: white;
+        }
+        .item-card .item-actions .add-to-cart-btn:hover:not(:disabled) {
+            background-color: #45a049;
+        }
+        .item-card .item-actions .add-to-cart-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .item-card .item-actions .view-cart-btn {
+            background-color: #007bff; /* Blue */
+            color: white;
+        }
+        .item-card .item-actions .view-cart-btn:hover {
+            background-color: #0056b3;
+        }
+
+        .item-card .item-actions .add-to-wishlist-btn {
+            background-color: #f44336; /* Red */
+            color: white;
+        }
+        .item-card .item-actions .add-to-wishlist-btn:hover:not(:disabled) {
+            background-color: #da190b;
+        }
+        .item-card .item-actions .add-to-wishlist-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .item-card .item-actions .added-to-wishlist-btn {
+            background-color: #ff9800; /* Orange */
+            color: white;
+        }
+        .item-card .item-actions .added-to-wishlist-btn:hover {
+            background-color: #e68a00;
+        }
+
+        /* Removed styling for .item-card .item-actions .view-image-btn */
+
+
+        /* Cart and Wishlist Sections */
+        .cart-wishlist-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.15);
+            margin: 30px auto;
+            max-width: 900px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .cart-item, .wishlist-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+            flex-wrap: wrap; /* Allow wrapping on smaller screens */
+        }
+
+        .cart-item:last-child, .wishlist-item:last-child {
+            border-bottom: none;
+        }
+
+        .cart-item img, .wishlist-item img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-right: 15px;
+        }
+
+        .cart-item-details, .wishlist-item-details {
+            flex-grow: 1;
+            text-align: left;
+            margin-bottom: 5px; /* Add some space below details on wrap */
+        }
+
+        .cart-item-details h4, .wishlist-item-details h4 {
+            margin: 0 0 5px 0;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .cart-item-details p, .wishlist-item-details p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .cart-item-price, .wishlist-item-price {
+            font-weight: bold;
+            color: #008000;
+            margin-left: 15px;
+            white-space: nowrap; /* Prevent price from wrapping */
+        }
+
+        .cart-item .remove-btn, .wishlist-item .remove-btn { /* Removed .view-image-btn-small from selector */
+            background-color: #dc3545; /* Red for remove */
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px; /* Adjusted margin */
+            transition: background-color 0.2s ease;
+            font-size: 0.85em; /* Smaller font for these buttons */
+        }
+
+        .cart-item .remove-btn:hover, .wishlist-item .remove-btn:hover {
+            background-color: #c82333;
+        }
+
+        /* Removed styling for small view image button in cart/wishlist */
+
+
+        .cart-total {
+            margin-top: 20px;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            border-top: 2px solid #ddd;
+            padding-top: 15px;
+        }
+
+        /* Image Modal Styles */
+        #image-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85); /* Darker overlay */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000; /* Ensure it's on top */
+            backdrop-filter: blur(5px); /* Optional blur effect */
+            /* IMPORTANT: Initially hide the modal using display: none */
+            display: none; /* This will be toggled by JS */
+        }
+
+        #image-modal-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #modal-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain; /* Ensure image fits within bounds */
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.5); /* White glow effect */
+        }
+
+        #close-image-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: rgba(255, 255, 255, 0.3);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s ease;
+        }
+
+        #close-image-modal:hover {
+            background-color: rgba(255, 255, 255, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            .gallery img {
+                width: 90%;
+            }
+
+            .logo-video, .brown-video {
+                max-width: 90%;
+            }
+
+            .neumorphic-card {
+                height: 500px; /* Adjusted height for smaller screens */
+                max-width: 90%; /* Adjusted max width for smaller screens */
+            }
+
+            .nav-links {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            #standalone-search-container {
+                margin: 10px auto;
+            }
+            .search-container {
+                margin: 0 auto;
+            }
+
+            .item-card {
+                width: 100%;
+                max-width: 280px;
+            }
+            .cart-item, .wishlist-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .cart-item-details, .wishlist-item-details {
+                margin-bottom: 10px;
+            }
+            .cart-item-price, .wishlist-item-price {
+                margin-left: 0;
+                align-self: flex-end;
+            }
+            .cart-item .remove-btn, .wishlist-item .remove-btn { /* Removed .view-image-btn-small from selector */
+                margin-left: 0;
+                margin-top: 5px; /* Add margin for stacked buttons */
+                width: 100%; /* Full width for buttons */
+            }
+            .cart-item .cart-item-details, .wishlist-item .wishlist-item-details {
+                width: 100%; /* Ensure details take full width */
+            }
+        }
+    </style>
+</head>
+<body>
+    <video autoplay loop muted playsinline id="bg-video">
+        <source src="bg567.mp4" type="video/mp4">
+        Your browser does not support HTML5 video.
+    </video>
+
+    <div id="login-section" class="neumorphic-card">
+        <div class="form-container">
+            <div class="form-box login">
+                <img src="logo2.png" alt="Logo">
+                <h1>Login</h1>
+                <input type="text" id="username" class="neumorphic neumorphic-input" placeholder="Username">
+                <input type="password" id="password" class="neumorphic neumorphic-input" placeholder="Password">
+
+                <div id="captcha-container">
+                    <img id="stan-character" src="captcha_stan.png" alt="Stan Character">
+                    <p id="captcha-prompt">Prove you're human. Make Stan smile.</p>
+                    <input type="text" id="joke-input" class="neumorphic-input" placeholder="Tell Stan a joke...">
+                    <button id="tell-stan-button" class="neumorphic-button" onclick="evaluateJoke()">Tell Stan</button>
+                    <p id="captcha-feedback"></p>
+                </div>
+                <button onclick="handleLogin()" class="neumorphic neumorphic-button" id="signin-button" disabled>Sign In</button>
+                Don't have an account? <a href="#" class="register-link" onclick="flipToRegister()">Register</a>
+            </div>
+
+            <div class="form-box register">
+                <img src="logo2.png" alt="Logo">
+                <h1>Register</h1>
+                <input type="text" id="reg-username" class="neumorphic neumorphic-input" placeholder="Username">
+                <input type="email" id="reg-email" class="neumorphic neumorphic-input" placeholder="Email">
+                <input type="password" id="reg-password" class="neumorphic neumorphic-input" placeholder="Password">
+                <button onclick="handleRegister()" class="neumorphic neumorphic-button">Register</button>
+                Go back to <a href="#" class="login-link" onclick="flipToLogin()">Login</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-content" class="overlay hidden">
+        <div class="video-section">
+            <video class="logo-video" src="logo4.mp4" autoplay loop muted playsinline></video>
+            <p><i>Created By ~ Kumar Shubham</i></p>
+            <button class="logout-btn" onclick="handleLogout()">Log Out</button>
+            <hr><hr>
+        </div>
+
+        <div class="nav-links">
+            <a href="#" onclick="showSection('original-main-content')">Home</a>
+            <a href="about.html">About</a>
+            <a href="services.html">Services</a>
+            <a href="contactus.html">Contact Us</a>
+            <a href="#" onclick="viewCart()">Cart (<span id="cart-count">0</span>)</a>
+            <a href="#" onclick="viewWishlist()">Wishlist (<span id="wishlist-count">0</span>)</a>
+        </div>
+
+        <div id="original-main-content">
+            <h1>Collector's Paradise</h1>
+            <p class="centered-paragraph"><i>The goal of a numismatics collector is to collect, study, and preserve coins,
+                currency, and related objects for their historical, artistic, cultural, and monetary value.<br>
+                They aim to build a meaningful collection that reflects their interests, such as specific time periods, countries, or rare items.</i></p>
+            <hr>
+            <div id="standalone-search-container">
+                <div class="search-container">
+                    <input type="text" id="search-input" placeholder="Search for items..." onkeypress="handleSearchKeyPress(event)">
+                    <button onclick="performSearch()">Search</button>
+                </div>
+            </div>
+            <p class="centered-paragraph">"🐉📜Search “Maratha”, “silver” or “watch” above or tap ‘Categories’ to reveal your fate!!⚔️🧝‍♀️"</p>
+            <hr>
+            <div style="text-align:center;">
+                <a class="btn" href="categories.html">Categories</a>
+            </div>
+
+            <div class="image-section">
+                <hr>
+                <h1>Items we deal in!!</h1>
+                <div class="gallery">
+                    <img src="coins01.jpg" alt="Coins">
+                    <img src="HMTscaled.jpg" alt="Watch">
+                    <img src="registry_jqz8.jpg" alt="Registry">
+                </div>
+
+                <h1>Video of items we deal in!!</h1>
+                <button class="video-btn" onclick="document.getElementById('video1').style.display='block'">Watch Video</button>
+                <video id="video1" class="brown-video" src="vd/vdo1.mp4" controls></video>
+
+                <h1>Great Deals for Old Currencies!!</h1>
+                <button class="video-btn" onclick="document.getElementById('video2').style.display='block'">Watch Deal</button>
+                <video id="video2" class="brown-video" src="vd1/vdo2.mp4" controls></video>
+
+                <hr><hr>
+                <p class="centered-paragraph"><i>"काल का चक्र निरंतर चलता रहता है, यह किसी के किसी के लिए नहीं रुकता।"<br>— Shri Krishna</i></p>
+                <hr><hr>
+            </div>
+        </div>
+
+        <div id="search-results-section" class="search-results-section hidden">
+            <h1>Search Results</h1>
+            <div id="results-list">
+                </div>
+            <p id="no-results-message" class="no-results-message hidden">No items found matching your search.</p>
+            <button class="neumorphic-button" onclick="hideSearchResults()" style="margin-top: 20px;">Clear Search</button>
+        </div>
+
+        <div id="cart-section" class="cart-wishlist-section hidden">
+            <h1>Your Shopping Cart</h1>
+            <div id="cart-items-list"></div>
+            <div id="cart-total" class="cart-total"></div>
+            <p style="font-size:0.9em; color:red; font-style:italic; margin-top:10px;">* Payment gateway is currently under service.</p>
+            <button class="neumorphic-button" onclick="showSection('original-main-content')" style="margin-top: 20px;">Continue Shopping</button>
+        </div>
+
+        <div id="wishlist-section" class="cart-wishlist-section hidden">
+            <h1>Your Wishlist</h1>
+            <div id="wishlist-items-list"></div>
+            <button class="neumorphic-button" onclick="showSection('original-main-content')" style="margin-top: 20px;">Back to Home</button>
+        </div>
+    </div>
+
+    <div id="image-modal" class="hidden" onclick="closeImageModal(event)">
+        <div id="image-modal-content" onclick="event.stopPropagation()">
+            <img id="modal-image" src="" alt="Enlarged Item Image" onerror="this.src='https://placehold.co/600x400/cccccc/333333?text=Image+Not+Found';">
+            <button id="close-image-modal" onclick="closeImageModal(event)">X</button>
+        </div>
+    </div>
+
+    <script>
+        // IMPORTANT SECURITY NOTE:
+        // Storing unhashed passwords in localStorage is HIGHLY INSECURE for real applications.
+        // This is for client-side demonstration purposes only.
+        // In a production environment, always use a secure backend to store hashed passwords
+        // and implement proper authentication protocols (e.g., JWT, sessions).
+
+        let captchaSolved = false; // Flag to track captcha status
+        let jokeAttempts = 0;
+        const MAX_JOKE_ATTEMPTS = 3;
+
+        // --- Cart and Wishlist Data Structures ---
+        // Load cart and wishlist from localStorage or initialize as empty arrays
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+
+        // --- Define your Complete Item Data for Search ---
+        // IMPORTANT: Ensure these image paths are correct relative to your HTML file.
+        // If your images are in a subfolder (e.g., 'images/'), update the paths accordingly.
+        const inventoryItems = [
+            {
+                id: 'coin1',
+                name: 'Rare 1947 Indian One Rupee Coin',
+                type: 'Old Coins',
+                description: 'A valuable silver coin from post-independence India, featuring King George VI. Excellent condition, very rare. Ideal for numismatics collectors.',
+                keywords: 'indian rupee coin 1947 george vi silver numismatics rare india currency old coin money',
+                imageUrl: 'coin24.jpg',
+                link: 'categories.html#coins',
+                price: 1500.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin2',
+                name: 'Nazi Germany Swastika Coin (Replica)',
+                type: 'Old Coins',
+                description: 'Historical replica coin from Nazi Germany, featuring the swastika symbol. For educational and collection purposes, not endorsement. Good historical value.',
+                keywords: 'nazi germany swastika coin replica historical world war two wwii german currency third reich hitler',
+                imageUrl: 'coin1.jpg',
+                link: 'categories.html#nazi-germany-coin',
+                price: 750.50,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin3',
+                name: 'Ancient Roman Denarius Coin - Emperor Augustus',
+                type: 'Old Coins',
+                description: 'A silver denarius from the reign of Emperor Augustus. A significant piece of Roman history, showing the profile of the emperor.',
+                keywords: 'ancient roman denarius coin emperor augustus silver history roman empire antique currency imperial rome',
+                imageUrl: 'coin11.jpg',
+                link: 'categories.html#roman-coins',
+                price: 3000.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin4',
+                name: 'Mughal Empire Humayun Era Coin',
+                type: 'Old Coins',
+                description: 'A rare copper coin from the reign of Mughal Emperor Humayun, indicating the period of his rule in India.',
+                keywords: 'mughal empire humayun era coin rare copper india historical islamic medieval currency old coin humayun falus c 1535 36 ad',
+                imageUrl: 'coin6.jpg',
+                link: 'categories.html#mughal-coins',
+                price: 800.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin5',
+                name: 'Akbar Dam Coin (c. 1564-65 AD)',
+                type: 'Old Coins',
+                description: 'A copper Dam coin from the reign of Emperor Akbar, an important piece of Mughal numismatic history.',
+                keywords: 'akbar dam c 1564 65 ad mughal emperor copper coin india historical islamic medieval currency old coin',
+                imageUrl: 'coin2.jpg',
+                link: 'categories.html#akbar-dam',
+                price: 670.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin6',
+                name: 'Sikh Empire Rupee (1799-1849)',
+                type: 'Old Coins',
+                description: 'A silver rupee coin from the Sikh Empire, a significant historical artifact representing their rule in Punjab.',
+                keywords: 'sikh empire 1799 1849 rupee silver coin india punjab historical currency old coin',
+                imageUrl: 'coin3.jpg',
+                link: 'categories.html#sikh-empire',
+                price: 999.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin7',
+                name: 'Muhammad Shah Rupee (c. 1735-36 AD)',
+                type: 'Old Coins',
+                description: 'A silver rupee coin from the reign of Muhammad Shah, the 13th Mughal emperor.',
+                keywords: 'muhammad shah rupee c 1735 36 ad mughal silver coin india historical islamic currency old coin',
+                imageUrl: 'coin4.jpg',
+                link: 'categories.html#muhammad-shah',
+                price: 3999.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin8',
+                name: 'Edward VII 1/4 Anna (1904)',
+                type: 'Old Coins',
+                description: 'A bronze 1/4 Anna coin from British India, featuring King Edward VII.',
+                keywords: 'edward vii 1 4 anna 1904 british india bronze king currency old coin',
+                imageUrl: 'coin5.jpg',
+                link: 'categories.html#edward-vii',
+                price: 450.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin9',
+                name: 'Maratha Paisa (17th Cent. AD)',
+                type: 'Old Coins',
+                description: 'A copper Paisa coin from the Maratha Confederacy, a significant period in Indian history.',
+                keywords: 'maratha paisa 17th cent ad copper coin india historical currency old coin',
+                imageUrl: 'coin7.jpg',
+                link: 'categories.html#maratha-paisa',
+                price: 999.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin10',
+                name: 'William IV Silver Coin (1830-37)',
+                type: 'Old Coins',
+                description: 'A silver coin from British India, issued during the reign of King William IV.',
+                keywords: 'william iv silver coin 1830 37 british india king currency old coin',
+                imageUrl: 'coin8.jpg',
+                link: 'categories.html#william-iv',
+                price: 4599.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin11',
+                name: 'Aurangzeb Silver Coin (1658-1707)',
+                type: 'Old Coins',
+                description: 'A silver coin from the extensive reign of Mughal Emperor Aurangzeb.',
+                keywords: 'aurangzeb silver coin 1658 1707 mughal emperor india historical islamic currency old coin',
+                imageUrl: 'coin9.jpg',
+                link: 'categories.html#aurangzeb',
+                price: 4999.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin12',
+                name: 'Jaunpur Tanka (c. 1440-56 AD)',
+                type: 'Old Coins',
+                description: 'A silver Tanka coin from the Jaunpur Sultanate, a regional kingdom in medieval India.',
+                keywords: 'jaunpur tanka c 1440 56 ad sultanate silver coin india historical islamic medieval currency old coin',
+                imageUrl: 'coin10.jpg',
+                link: 'categories.html#jaunpur-tanka',
+                price: 1900.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin13',
+                name: 'East India Company 1/12 Anna (1835 AD)',
+                type: 'Old Coins',
+                description: 'A copper 1/12 Anna coin issued by the East India Company for use in India.',
+                keywords: 'east india company 1 12 anna 1835 ad copper coin british india historical currency old coin',
+                imageUrl: 'coin12.jpg',
+                link: 'categories.html#eic-anna',
+                price: 555.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin14',
+                name: 'Kushan Dynasty Vasudeva Coin (AD 190-230)',
+                type: 'Old Coins',
+                description: 'A coin from the Kushan Dynasty, featuring King Vasudeva I, a significant ruler of ancient India.',
+                keywords: 'kushan dynasty vasudeva ad 190 230 ancient india king historical currency old coin',
+                imageUrl: 'coin13.jpg',
+                link: 'categories.html#kushan-vasudeva',
+                price: 599.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin15',
+                name: 'Pakistan-East 10 Paisa (1971)',
+                type: 'Old Coins',
+                description: 'A 10 Paisa coin from East Pakistan, issued just before its independence as Bangladesh.',
+                keywords: 'pakistan east 10 paisa 1971 bangladesh historical currency old coin',
+                imageUrl: 'coin14.jpg',
+                link: 'categories.html#pakistan-east',
+                price: 300.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin16',
+                name: 'Pre-Satavahana Vidarbha Coin (2nd-1st Cen. BC)',
+                type: 'Old Coins',
+                description: 'An ancient coin from the Vidarbha region, pre-dating the Satavahana dynasty in India.',
+                keywords: 'pre satavahana vidarbha 2nd 1st cen bc ancient india historical currency old coin',
+                imageUrl: 'coin15.jpg',
+                link: 'categories.html#vidarbha',
+                price: 370.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin17',
+                name: 'Adolf Hitler Portrait "Coin" (1935 on item)',
+                type: 'Old Coins',
+                description: 'A collectible item featuring a portrait of Adolf Hitler, marked 1935. For historical collection only.',
+                keywords: 'adolf hitler portrait coin 1935 nazi germany propaganda historical collectible replica world war two wwii german third reich',
+                imageUrl: 'coin16.jpg',
+                link: 'categories.html#hitler-portrait',
+                price: 3000.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin18',
+                name: 'Bharat Chhodo 1942" Token',
+                type: 'Old Coins',
+                description: 'A historical token related to the "Quit India" movement of 1942, significant for Indian independence history.',
+                keywords: 'bharat chhodo 1942 token quit india movement indian independence historical non currency',
+                imageUrl: 'coin17.jpg',
+                link: 'categories.html#bharat-chhodo',
+                price: 850.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin19',
+                name: 'Ancient Indian Square Silver Punch Mark Coin (ChandraGupta Maurya)',
+                type: 'Old Coins',
+                description: 'A very ancient Indian punch-marked silver coin, possibly from the Mauryan Empire during Chandragupta Maurya\'s reign.',
+                keywords: 'ancient indian square silver panch mark coin chandragupta maurya punchmarked mauryan empire historical india old coin',
+                imageUrl: 'coin18.jpg',
+                link: 'categories.html#chandragupta-maurya',
+                price: 4000.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin20',
+                name: 'Ram Darbar Token',
+                type: 'Old Coins',
+                description: 'A religious token depicting the Ram Darbar (Lord Rama, Sita, Lakshmana, and Hanuman). Often used for worship or collection.',
+                keywords: 'ram darbar token religious hindu lord rama sita lakshmana hanuman collectible',
+                imageUrl: 'coin19.jpg',
+                link: 'categories.html#ram-darbar',
+                price: 799.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin21',
+                name: 'Dutch VOC Duit (1731 visible)',
+                type: 'Old Coins',
+                description: 'A Duit coin from the Dutch East India Company (VOC), with the year 1731 clearly visible. A significant piece of colonial trade history.',
+                keywords: 'dutch voc duit 1731 visible east india company colonial trade historical europe indonesia',
+                imageUrl: 'coin20.jpg',
+                link: 'categories.html#dutch-voc',
+                price: 2100.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin22',
+                name: 'Azad Hind Coin (1947)',
+                type: 'Old Coins',
+                description: 'A coin associated with the Azad Hind (Free India) provisional government, symbolizing a key part of India\'s struggle for independence.',
+                keywords: 'azad hind coin 1947 free india provisional government indian independence historical non currency',
+                imageUrl: 'coin21.jpg',
+                link: 'categories.html#azad-hind',
+                price: 950.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin23',
+                name: 'Victoria Empress Calcutta Mint 1/4 Anna (AD 1897)',
+                type: 'Old Coins',
+                description: 'A bronze 1/4 Anna coin from the Calcutta Mint, British India, featuring Queen Victoria as Empress.',
+                keywords: 'victoria empress calcutta mint 1 4 anna ad 1897 british india queen bronze currency old coin',
+                imageUrl: 'coin22.jpg',
+                link: 'categories.html#victoria-anna',
+                price: 650.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin24',
+                name: 'George V King Emperor Coin, 1 Rupee India (1947)',
+                type: 'Old Coins',
+                description: 'A 1 Rupee coin from British India, issued in 1947, featuring King George V as King Emperor.',
+                keywords: 'george v king emperor coin 1 rupee india 1947 british india silver currency old coin',
+                imageUrl: 'coin23.jpg',
+                link: 'categories.html#george-v-rupee',
+                price: 1600.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin25',
+                name: 'Rupee (1840 C) Victoria India-British',
+                type: 'Old Coins',
+                description: 'A silver Rupee coin from British India, issued in 1840 during Queen Victoria\'s reign.',
+                keywords: 'rupee 1840 c victoria india british silver currency old coin',
+                imageUrl: 'coin25.jpg',
+                link: 'categories.html#victoria-1840-rupee',
+                price: 5999.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'coin26',
+                name: 'Napoleon Coin',
+                type: 'Old Coins',
+                description: 'A historical coin from the Napoleonic era, reflecting the coinage of Emperor Napoleon Bonaparte.',
+                keywords: 'napoleon coin french empire emperor napoleon bonaparte france historical currency old coin',
+                imageUrl: 'coin26.jpg',
+                link: 'categories.html#napoleon-coin',
+                price: 10000.00,
+                quantityAvailable: 1
+            },
+            // --- Vintage Watches ---
+            {
+                id: 'watch1',
+                name: 'Seiko 5 Vintage Watch',
+                type: 'Vintage Watches',
+                description: 'A classic Seiko 5 automatic watch, known for its durability and timeless design. A must-have for vintage watch enthusiasts.',
+                keywords: 'seiko 5 vintage watch automatic classic durable timepiece collectors',
+                imageUrl: 'vw1.jpg',
+                link: 'categories.html#vintage-watches',
+                price: 10000.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'watch2',
+                name: 'Ricoh Vintage Watch',
+                type: 'Vintage Watches',
+                description: 'A retro Ricoh watch, perfect for adding a touch of vintage style to your collection. Features a unique dial design.',
+                keywords: 'ricoh vintage watch retro classic timepiece unique dial collectors',
+                imageUrl: 'vw2.jpg',
+                link: 'categories.html#vintage-watches',
+                price: 12000.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'watch3',
+                name: 'HMT Janata Vintage Watch',
+                type: 'Vintage Watches',
+                description: 'An iconic HMT Janata hand-wound watch, a symbol of Indian watchmaking heritage. Simple, elegant, and reliable.',
+                keywords: 'hmt janata vintage watch hand-wound indian heritage classic elegant reliable collectors',
+                imageUrl: 'vw3.jpg',
+                link: 'categories.html#vintage-watches',
+                price: 7000.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'watch4',
+                name: 'HMT Chetka Vintage Watch',
+                type: 'Vintage Watches',
+                description: 'The stylish HMT Chetka, a popular vintage watch from India. Features a distinctive case design and robust movement.',
+                keywords: 'hmt chetak vintage watch indian classic stylish robust collectors',
+                imageUrl: 'vw4.jpg',
+                link: 'categories.html#vintage-watches',
+                price: 4999.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'watch5',
+                name: 'HMT Vijay Vintage Watch',
+                type: 'Vintage Watches',
+                description: 'A rare HMT Vijay watch, a prized possession for serious collectors. Known for its unique features and limited production.',
+                keywords: 'hmt vijay vintage watch rare limited edition prized collectors',
+                imageUrl: 'vw5.jpg',
+                link: 'categories.html#vintage-watches',
+                price: 5999.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'watch6',
+                name: 'HMT Chirag Vintage Watch',
+                type: 'Vintage Watches',
+                description: 'The elegant HMT Chirag, a beautiful vintage timepiece. Its sleek design and reliable movement make it a collector\'s favorite.',
+                keywords: 'hmt chirag vintage watch elegant beautiful sleek reliable collectors',
+                imageUrl: 'vw6.jpg',
+                link: 'categories.html#vintage-watches',
+                price: 3999.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'watch7',
+                name: 'HMT Kohinoor Vintage Watch',
+                type: 'Vintage Watches',
+                description: 'The legendary HMT Kohinoor, a highly sought-after vintage watch. Its classic design and robust build quality are unmatched.',
+                keywords: 'hmt kohinoor vintage watch legendary sought-after classic robust collectors',
+                imageUrl: 'vw7.jpg',
+                link: 'categories.html#vintage-watches',
+                price: 10000.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'watch8',
+                name: 'HMT Rohit Vintage Watch',
+                type: 'Vintage Watches',
+                description: 'A dependable HMT Rohit watch, known for its simplicity and functionality. A great entry point into vintage Indian watches.',
+                keywords: 'hmt rohit vintage watch dependable simple functional indian collectors',
+                imageUrl: 'vw8.jpg',
+                link: 'categories.html#vintage-watches',
+                price: 6000.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'watch9',
+                name: 'HMT Shakti Vintage Watch',
+                type: 'Vintage Watches',
+                description: 'The powerful HMT Shakti, a robust and durable vintage watch. Designed for everyday wear with a classic aesthetic.',
+                keywords: 'hmt shakti vintage watch powerful robust durable classic collectors',
+                imageUrl: 'vw9.jpg',
+                link: 'categories.html#vintage-watches',
+                price: 10000.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'watch10',
+                name: 'Titan Tata Steel Vintage Watch',
+                type: 'Vintage Watches',
+                description: 'A unique Titan watch from the Tata Steel collection, representing a blend of industrial heritage and classic design.',
+                keywords: 'titan tata steel vintage watch industrial heritage classic collectors',
+                imageUrl: 'vw10.jpg',
+                link: 'categories.html#vintage-watches',
+                price: 1300.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'watch11',
+                name: 'Titan Karishma Tata Steel Vintage Watch',
+                type: 'Vintage Watches',
+                description: 'The elegant Titan Karishma from the Tata Steel series, a stylish vintage watch with a distinctive appeal.',
+                keywords: 'titan karishma tata steel vintage watch elegant stylish distinctive collectors',
+                imageUrl: 'vw11.jpg',
+                link: 'categories.html#vintage-watches',
+                price: 1400.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'watch12',
+                name: 'Titan Vintage Watch',
+                type: 'Vintage Watches',
+                description: 'A general vintage Titan watch, offering a wide range of styles and designs from earlier collections. A good starting point for new collectors.',
+                keywords: 'titan vintage watch classic retro old collectors',
+                imageUrl: 'vw12.jpg',
+                link: 'categories.html#vintage-watches',
+                price: 900.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'watch13',
+                name: 'Timestar Vintage Watch',
+                type: 'Vintage Watches',
+                description: 'A retro Timestar watch, known for its quirky designs and affordable entry into vintage watch collecting.',
+                keywords: 'timestar vintage watch retro quirky affordable collectors',
+                imageUrl: 'vw13.jpg',
+                link: 'categories.html#vintage-watches',
+                price: 5000.00,
+                quantityAvailable: 1
+            },
+            // --- Old Documents ---
+            {
+                id: 'doc1',
+                name: 'Bharatpur State Court Fee Stamp (Eight Annas)',
+                type: 'Old Documents',
+                description: 'A historical court fee stamp from the princely state of Bharatpur, valued at Eight Annas. Significant for philatelic and historical collections.',
+                keywords: 'bharatpur state court fee stamp eight annas princely state philatelic historical document',
+                imageUrl: 'doc1.jpg',
+                link: 'categories.html#old-documents',
+                price: 2500.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'doc2',
+                name: 'Jodhpur Government Court Fee Stamp (Eight Annas)',
+                type: 'Old Documents',
+                description: 'A vintage court fee stamp issued by the Jodhpur Government, with a denomination of Eight Annas. Reflects the administrative history of the region.',
+                keywords: 'jodhpur government court fee stamp eight annas vintage historical administrative document',
+                imageUrl: 'doc2.jpg',
+                link: 'categories.html#old-documents',
+                price: 2800.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'doc3',
+                name: 'German Stamps (Deutsches Reich)',
+                type: 'Old Documents',
+                description: 'A collection of old German stamps from the Deutsches Reich era. Features various designs and historical significance.',
+                keywords: 'german stamps deutsches reich old historical philatelic collection germany',
+                imageUrl: 'doc3.jpg',
+                link: 'categories.html#old-documents',
+                price: 4000.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'doc4',
+                name: 'Indian Commemorative Stamps',
+                type: 'Old Documents',
+                description: 'A set of Indian commemorative stamps, celebrating various historical events, personalities, and cultural aspects of India.',
+                keywords: 'indian commemorative stamps historical cultural philatelic india collection',
+                imageUrl: 'doc4.jpg',
+                link: 'categories.html#old-documents',
+                price: 950.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'doc5',
+                name: 'First Day Covers (FDCs)',
+                type: 'Old Documents',
+                description: 'A collection of First Day Covers, special envelopes with stamps postmarked on the first day of issue. Highly prized by philatelists.',
+                keywords: 'first day covers fdc philatelic stamps envelopes postmark collectors',
+                imageUrl: 'doc5.jpg',
+                link: 'categories.html#old-documents',
+                price: 999.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'doc6',
+                name: 'Historical Photographs',
+                type: 'Old Documents',
+                description: 'A collection of historical photographs, capturing moments from various periods and events. Offers a visual journey into the past.',
+                keywords: 'historical photographs vintage old black and white sepia antique collection',
+                imageUrl: 'doc6.jpg',
+                link: 'categories.html#old-documents',
+                price: 999.00,
+                quantityAvailable: 9
+            },
+            {
+                id: 'doc7',
+                name: 'Gandhi Photographs',
+                type: 'Old Documents',
+                description: 'Rare photographs featuring Mahatma Gandhi, documenting his life and the Indian independence movement. A significant historical artifact.',
+                keywords: 'gandhi photographs mahatma gandhi indian independence movement historical leader rare',
+                imageUrl: 'doc7.jpg',
+                link: 'categories.html#old-documents',
+                price: 900.00,
+                quantityAvailable: 4
+            },
+            {
+                id: 'doc8',
+                name: 'Subhas Chandra Bose Broadcasting Photograph (Variant 1)',
+                type: 'Old Documents',
+                description: 'A historical photograph of Subhas Chandra Bose broadcasting, a key figure in India\'s freedom struggle. This is Variant 1.',
+                keywords: 'subhas chandra bose broadcasting photograph indian freedom fighter historical netaji',
+                imageUrl: 'doc8.jpg',
+                link: 'categories.html#old-documents',
+                price: 8000.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'doc9',
+                name: 'Subhas Chandra Bose Broadcasting Photograph (Variant 2)',
+                type: 'Old Documents',
+                description: 'Another historical photograph of Subhas Chandra Bose broadcasting, capturing a different moment. This is Variant 2.',
+                keywords: 'subhas chandra bose broadcasting photograph indian freedom fighter historical netaji',
+                imageUrl: 'doc9.jpg',
+                link: 'categories.html#old-documents',
+                price: 8200.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'doc10',
+                name: 'Old Postcards (British India Era) - Variant 1',
+                type: 'Old Documents',
+                description: 'A vintage postcard from the British India Era, depicting scenes or landmarks from that period. This is Variant 1.',
+                keywords: 'old postcards british india era vintage historical colonial india',
+                imageUrl: 'doc10.jpg',
+                link: 'categories.html#old-documents',
+                price: 2000.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'doc11',
+                name: 'Old Postcards (British India Era) - Variant 2',
+                type: 'Old Documents',
+                description: 'Another vintage postcard from the British India Era, offering a glimpse into the past. This is Variant 2.',
+                keywords: 'old postcards british india era vintage historical colonial india',
+                imageUrl: 'doc11.jpg',
+                link: 'categories.html#old-documents',
+                price: 2200.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'doc12',
+                name: 'Old Postcards (British India Era) - Variant 3',
+                type: 'Old Documents',
+                description: 'A third vintage postcard from the British India Era, showcasing different aspects of the time. This is Variant 3.',
+                keywords: 'old postcards british india era vintage historical colonial india',
+                imageUrl: 'doc12.jpg',
+                link: 'categories.html#old-documents',
+                price: 2400.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'doc13',
+                name: 'Old Postcards (British India Era) - Variant 4',
+                type: 'Old Documents',
+                description: 'A fourth vintage postcard from the British India Era, adding to the visual history. This is Variant 4.',
+                keywords: 'old postcards british india era vintage historical colonial india',
+                imageUrl: 'doc13.jpg',
+                link: 'categories.html#old-documents',
+                price: 2600.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'doc14',
+                name: 'Eight Annas Revenue Stamp (with handwritten text)',
+                type: 'Old Documents',
+                description: 'A rare Eight Annas revenue stamp with original handwritten text, indicating its use in historical transactions.',
+                keywords: 'eight annas revenue stamp handwritten text historical rare document',
+                imageUrl: 'doc14.jpg',
+                link: 'categories.html#old-documents',
+                price: 3000.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'doc15',
+                name: 'United Provinces Copy Stamp (One Rupee)',
+                type: 'Old Documents',
+                description: 'A copy stamp from the United Provinces of British India, valued at One Rupee. Used for official document copies.',
+                keywords: 'united provinces copy stamp one rupee british india official document historical',
+                imageUrl: 'doc15.jpg',
+                link: 'categories.html#old-documents',
+                price: 4500.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'doc16',
+                name: 'Fort William, Bengal Document (1718)',
+                type: 'Old Documents',
+                description: 'An extremely rare historical document from Fort William, Bengal, dated 1718. Provides insights into early colonial administration.',
+                keywords: 'fort william bengal document 1718 historical rare colonial administration east india company',
+                imageUrl: 'doc16.jpg',
+                link: 'categories.html#old-documents',
+                price: 5000.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'doc17',
+                name: 'Miniature Painting of Emperor Shah Jahan',
+                type: 'Old Documents',
+                description: 'A delicate miniature painting depicting Mughal Emperor Shah Jahan. A fine example of Mughal art and historical portraiture.',
+                keywords: 'miniature painting emperor shah jahan mughal art historical portraiture india',
+                imageUrl: 'doc17.jpg',
+                link: 'categories.html#old-documents',
+                price: 3500.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'doc18',
+                name: 'Map related to "Azad Hind Fauj"',
+                type: 'Old Documents',
+                description: 'A historical map related to the "Azad Hind Fauj" (Indian National Army), significant for understanding India\'s freedom struggle.',
+                keywords: 'map azad hind fauj indian national army ina historical freedom struggle netaji subhas chandra bose',
+                imageUrl: 'doc18.jpg',
+                link: 'categories.html#old-documents',
+                price: 12000.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'doc19',
+                name: 'Photograph of Indian Leaders',
+                type: 'Old Documents',
+                description: 'A rare photograph featuring prominent Indian leaders from the independence era. A valuable historical record.',
+                keywords: 'photograph indian leaders historical independence movement political figures rare',
+                imageUrl: 'doc19.jpg',
+                link: 'categories.html#old-documents',
+                price: 1900.00,
+                quantityAvailable: 1
+            },
+            // --- Antique Items ---
+            {
+                id: 'antiq1',
+                name: 'War Beads (Roman Empire)',
+                type: 'Antique Items',
+                description: 'Ancient war beads, believed to have been used for tactical planning in the Roman Empire. A unique piece of military history.',
+                keywords: 'war beads roman empire ancient military history tactical planning antique',
+                imageUrl: 'antiq1.jpg',
+                link: 'categories.html#antique-items',
+                price: 2000.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'antiq2',
+                name: 'Antique Railway Lock (1878)',
+                type: 'Antique Items',
+                description: 'A genuine antique railway lock with the year "1878" visibly engraved. A fascinating artifact from the early days of railways.',
+                keywords: 'antique railway lock 1878 vintage train railroad historical collectible',
+                imageUrl: 'antiq2.jpg',
+                link: 'categories.html#antique-items',
+                price: 18000.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'antiq3',
+                name: 'Lala Lajpat Rai 150th Birth Anniversary 2015 ₹10 Uncirculated Coin',
+                type: 'Antique Items',
+                description: 'A special ₹10 uncirculated commemorative coin issued in 2015 for the 150th Birth Anniversary of Lala Lajpat Rai, the "Lion of Punjab".',
+                keywords: 'lala lajpat rai 150th birth anniversary 2015 10 rupee coin uncirculated commemorative indian leader freedom fighter',
+                imageUrl: 'antiq3.jpg',
+                link: 'categories.html#antique-items',
+                price: 750.00,
+                quantityAvailable: 1
+            },
+            {
+                id: 'antiq4',
+                name: 'Homi Bhabha 2009 ₹10 Uncirculated Coin',
+                type: 'Antique Items',
+                description: 'A ₹10 uncirculated commemorative coin issued in 2009 in honor of Homi J. Bhabha, the father of the Indian nuclear program.',
+                keywords: 'homi bhabha 2009 10 rupee coin uncirculated commemorative indian scientist nuclear program',
+                imageUrl: 'antiq4.jpg',
+                link: 'categories.html#antique-items',
+                price: 600.00,
+                quantityAvailable: 1
+            }
+        ];
+
+        // --- Check login status on page load ---
+        document.addEventListener('DOMContentLoaded', (event) => {
+            if (localStorage.getItem('isLoggedIn') === 'true') {
+                document.getElementById("login-section").style.display = "none";
+                document.getElementById("main-content").classList.remove("hidden");
+                // Initially hide search results and show original content
+                document.getElementById("search-results-section").classList.add("hidden");
+                document.getElementById("original-main-content").classList.remove("hidden");
+                window.scrollTo(0, 0); // Scroll to top immediately after showing main content
+                updateCartAndWishlistCounts(); // Update counts on load
+            } else {
+                document.getElementById("login-section").style.display = "flex"; // Ensure it's visible if not logged in
+                document.getElementById("main-content").classList.add("hidden"); // Ensure main content is hidden
+            }
+            // Ensure the image modal is hidden on page load
+            document.getElementById('image-modal').style.display = 'none';
+        });
+
+        function evaluateJoke() {
+            const jokeInput = document.getElementById("joke-input").value.trim().toLowerCase();
+            const captchaFeedback = document.getElementById("captcha-feedback");
+            const signinButton = document.getElementById("signin-button");
+            const stanCharacter = document.getElementById("stan-character");
+            const tellStanButton = document.getElementById("tell-stan-button");
+
+            if (jokeAttempts >= MAX_JOKE_ATTEMPTS) {
+                captchaFeedback.style.color = "red";
+                captchaFeedback.textContent = "You've run out of attempts. Please refresh the page.";
+                tellStanButton.disabled = true;
+                stanCharacter.src = "captcha_stan.png";
+                stanCharacter.style.borderColor = "darkred";
+                return;
+            }
+
+            if (jokeInput === "") {
+                captchaFeedback.textContent = "Please tell Stan a joke!";
+                captchaFeedback.style.color = "orange";
+                stanCharacter.src = "captcha_stan.png";
+                stanCharacter.style.borderColor = "#999";
+                return;
+            }
+
+            jokeAttempts++;
+
+            if (jokeInput.length >= 5 && Math.random() > 0.1) {
+                captchaSolved = true;
+                captchaFeedback.style.color = "green";
+                captchaFeedback.textContent = "Stan giggles! Captcha successful!";
+                signinButton.disabled = false;
+                stanCharacter.style.borderColor = "lightgreen";
+                stanCharacter.src = "captcha_stan2.png";
+                tellStanButton.disabled = true;
+            } else {
+                const remainingAttempts = MAX_JOKE_ATTEMPTS - jokeAttempts;
+                if (remainingAttempts > 0) {
+                    captchaFeedback.style.color = "red";
+                    captchaFeedback.textContent = `Stan didn't find that funny. Try again! (${remainingAttempts} attempts left)`;
+                    stanCharacter.style.borderColor = "lightcoral";
+                    stanCharacter.src = "captcha_stan.png";
+                } else {
+                    captchaFeedback.style.color = "red";
+                    captchaFeedback.textContent = "You've run out of attempts. Please refresh the page.";
+                    stanCharacter.style.borderColor = "darkred";
+                    stanCharacter.src = "captcha_stan.png";
+                    tellStanButton.disabled = true;
+                }
+                captchaSolved = false;
+                signinButton.disabled = true;
+            }
+        }
+
+        function resetCaptcha() {
+            captchaSolved = false;
+            jokeAttempts = 0;
+            document.getElementById("signin-button").disabled = true;
+            document.getElementById("joke-input").value = "";
+            document.getElementById("captcha-feedback").textContent = "";
+            document.getElementById("stan-character").src = "captcha_stan.png";
+            document.getElementById("stan-character").style.borderColor = "#999";
+            document.getElementById("tell-stan-button").disabled = false;
+        }
+
+        function handleLogin() {
+            if (!captchaSolved) {
+                alert("Please complete the captcha before signing in.");
+                return;
+            }
+
+            const user = document.getElementById("username").value;
+            const pass = document.getElementById("password").value;
+
+            const storedPassword = localStorage.getItem(user);
+
+            if (storedPassword && storedPassword === pass) {
+                alert("Successfully Signed In!");
+                document.getElementById("login-section").style.display = "none";
+                document.getElementById("main-content").classList.remove("hidden");
+                document.getElementById("username").value = "";
+                document.getElementById("password").value = "";
+                resetCaptcha();
+                localStorage.setItem('isLoggedIn', 'true');
+
+                document.getElementById("search-results-section").classList.add("hidden");
+                document.getElementById("original-main-content").classList.remove("hidden");
+                window.scrollTo(0, 0); // Scroll to top after successful login
+                updateCartAndWishlistCounts(); // Update counts on login
+            } else {
+                alert("Sign In Failed. Invalid username or password.");
+            }
+        }
+
+        function handleRegister() {
+            const regUser = document.getElementById("reg-username").value;
+            const regEmail = document.getElementById("reg-email").value;
+            const regPass = document.getElementById("reg-password").value;
+
+            if (regUser && regEmail && regPass) {
+                if (localStorage.getItem(regUser)) {
+                    alert("Registration Failed: Username '" + regUser + "' already exists. Please choose a different username.");
+                } else {
+                    alert("Registration Successful! You can now log in with your new credentials.");
+                    localStorage.setItem(regUser, regPass);
+                    flipToLogin();
+                    document.getElementById("reg-username").value = "";
+                    document.getElementById("reg-email").value = "";
+                    document.getElementById("reg-password").value = "";
+                }
+            } else {
+                alert("Please fill in all registration fields.");
+            }
+        }
+
+        function handleLogout() {
+            document.getElementById("main-content").classList.add("hidden");
+            document.getElementById("login-section").style.display = "flex";
+            document.getElementById("username").value = "";
+            document.getElementById("password").value = "";
+            document.getElementById("login-section").classList.remove("flipped");
+            resetCaptcha();
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('cart'); // Clear cart on logout
+            localStorage.removeItem('wishlist'); // Clear wishlist on logout
+            cart = []; // Reset in-memory cart
+            wishlist = []; // Reset in-memory wishlist
+            updateCartAndWishlistCounts(); // Reset counts on logout
+
+            document.getElementById("search-results-section").classList.add("hidden");
+            document.getElementById("original-main-content").classList.remove("hidden");
+        }
+
+        function flipToRegister() {
+            document.getElementById("login-section").classList.add("flipped");
+            resetCaptcha();
+        }
+
+        function flipToLogin() {
+            document.getElementById("login-section").classList.remove("flipped");
+            resetCaptcha();
+        }
+
+        // --- Section Visibility Manager ---
+        function showSection(sectionId) {
+            const sections = ['original-main-content', 'search-results-section', 'cart-section', 'wishlist-section'];
+            sections.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(sectionId).classList.remove('hidden');
+            // window.scrollTo(0, 0); // Only scroll to top for specific sections like login/main content entry
+        }
+
+        function performSearch() {
+            const searchInput = document.getElementById("search-input").value.toLowerCase().trim();
+            const resultsList = document.getElementById("results-list");
+            const noResultsMessage = document.getElementById("no-results-message");
+
+            resultsList.innerHTML = ''; // Clear previous results
+            noResultsMessage.classList.add("hidden"); // Hide no results message initially
+
+            if (searchInput === "") {
+                showSection('original-main-content');
+                return;
+            }
+
+            const filteredItems = inventoryItems.filter(item =>
+                item.name.toLowerCase().includes(searchInput) ||
+                item.description.toLowerCase().includes(searchInput) ||
+                item.keywords.toLowerCase().includes(searchInput) ||
+                item.type.toLowerCase().includes(searchInput)
+            );
+
+            if (filteredItems.length > 0) {
+                showSection('search-results-section');
+                filteredItems.forEach(item => {
+                    const itemCard = document.createElement('div');
+                    itemCard.classList.add('item-card');
+
+                    const isInCart = cart.some(cartItem => cartItem.id === item.id);
+                    const isInWishlist = wishlist.some(wishlistItem => wishlistItem.id === item.id);
+                    const isAvailable = item.quantityAvailable > 0;
+
+                    itemCard.innerHTML = `
+                        <img src="${item.imageUrl}" alt="${item.name}">
+                        <h3>${item.name}</h3>
+                        <p><strong>Type:</strong> ${item.type}</p>
+                        <p>${item.description}</p>
+                        <p class="item-price">₹${item.price.toFixed(2)}</p>
+                        <p class="item-quantity">Quantity: <span id="qty-${item.id}">${item.quantityAvailable}</span> available</p>
+                        <div class="item-actions">
+                            <button id="cart-btn-${item.id}" class="add-to-cart-btn" onclick="addToCart('${item.id}')" ${isInCart || !isAvailable ? 'disabled' : ''}>
+                                ${isInCart ? 'View Cart' : 'Add to Cart'}
+                            </button>
+                            <button id="wishlist-btn-${item.id}" class="add-to-wishlist-btn" onclick="addToWishlist('${item.id}')" ${isInWishlist ? 'disabled' : ''}>
+                                ${isInWishlist ? 'Added to Wishlist' : 'Add to Wishlist'}
+                            </button>
+                        </div>
+                    `;
+                    resultsList.appendChild(itemCard);
+
+                    // If item is in cart, change button to "View Cart" and set appropriate class
+                    if (isInCart) {
+                        const cartBtn = document.getElementById(`cart-btn-${item.id}`);
+                        if (cartBtn) {
+                            cartBtn.textContent = 'View Cart';
+                            cartBtn.onclick = () => viewCart(); // Change action to view cart
+                        }
+                    }
+                     // If item is in wishlist, change button text and class
+                     if (isInWishlist) {
+                        const wishlistBtn = document.getElementById(`wishlist-btn-${item.id}`);
+                        if (wishlistBtn) {
+                            wishlistBtn.textContent = 'Added to Wishlist';
+                            wishlistBtn.classList.remove('add-to-wishlist-btn');
+                            wishlistBtn.classList.add('added-to-wishlist-btn');
+                        }
+                    }
+                });
+            } else {
+                showSection('search-results-section');
+                noResultsMessage.classList.remove("hidden");
+            }
+            window.scrollTo(0, 0); // Scroll to top to show results
+        }
+
+        function handleSearchKeyPress(event) {
+            if (event.key === 'Enter') {
+                performSearch();
+            }
+        }
+
+        function hideSearchResults() {
+            document.getElementById("search-results-section").classList.add("hidden");
+            document.getElementById("original-main-content").classList.remove("hidden");
+            document.getElementById("search-input").value = ""; // Clear search input
+            window.scrollTo(0, 0); // Scroll to top
+        }
+
+        function updateCartAndWishlistCounts() {
+            document.getElementById('cart-count').textContent = cart.length;
+            document.getElementById('wishlist-count').textContent = wishlist.length;
+        }
+
+        function addToCart(itemId) {
+            const item = inventoryItems.find(i => i.id === itemId);
+            if (item && item.quantityAvailable > 0) {
+                const existingCartItem = cart.find(cartItem => cartItem.id === itemId);
+                if (existingCartItem) {
+                    alert("Item already in cart! Redirecting to cart.");
+                    viewCart(); // If already in cart, just view cart
+                    return;
+                }
+
+                cart.push({ ...item, quantity: 1 }); // Add to cart with quantity 1
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartAndWishlistCounts();
+                alert(`${item.name} added to cart!`);
+
+                // Update button in search results if visible
+                const cartBtn = document.getElementById(`cart-btn-${itemId}`);
+                if (cartBtn) {
+                    cartBtn.textContent = 'View Cart';
+                    cartBtn.onclick = () => viewCart(); // Change action to view cart
+                    cartBtn.disabled = true; // Disable if added (or change to view cart)
+                }
+            } else if (item && item.quantityAvailable === 0) {
+                alert("Sorry, this item is out of stock!");
+            } else {
+                alert("Item not found!");
+            }
+        }
+
+        function removeItemFromCart(itemId) {
+            const initialCartLength = cart.length;
+            cart = cart.filter(item => item.id !== itemId);
+            if (cart.length < initialCartLength) {
+                localStorage.setItem('cart', JSON.stringify(cart));
+                updateCartAndWishlistCounts();
+                alert("Item removed from cart.");
+                viewCart(); // Re-render cart after removal
+
+                // Re-enable/reset button in search results if visible
+                const cartBtn = document.getElementById(`cart-btn-${itemId}`);
+                if (cartBtn) {
+                    cartBtn.textContent = 'Add to Cart';
+                    cartBtn.onclick = () => addToCart(itemId);
+                    cartBtn.disabled = false;
+                }
+            }
+        }
+
+        function viewCart() {
+            showSection('cart-section');
+            const cartList = document.getElementById('cart-items-list');
+            const cartTotalElement = document.getElementById('cart-total');
+            cartList.innerHTML = ''; // Clear previous cart items
+            let total = 0;
+
+            if (cart.length === 0) {
+                cartList.innerHTML = '<p>Your cart is empty.</p>';
+                cartTotalElement.textContent = 'Total: ₹0.00';
+                return;
+            }
+
+            cart.forEach(item => {
+                const cartItemDiv = document.createElement('div');
+                cartItemDiv.classList.add('cart-item');
+                cartItemDiv.innerHTML = `
+                    <img src="${item.imageUrl}" alt="${item.name}">
+                    <div class="cart-item-details">
+                        <h4>${item.name}</h4>
+                        <p>${item.description.substring(0, 50)}...</p>
+                        <p>Quantity: ${item.quantity}</p>
+                    </div>
+                    <span class="cart-item-price">₹${(item.price * item.quantity).toFixed(2)}</span>
+                    <button class="remove-btn" onclick="removeItemFromCart('${item.id}')">Remove</button>
+                `; // Removed view-image-btn-small
+                cartList.appendChild(cartItemDiv);
+                total += item.price * item.quantity;
+            });
+
+            cartTotalElement.textContent = `Total: ₹${total.toFixed(2)}`;
+        }
+
+        function addToWishlist(itemId) {
+            const item = inventoryItems.find(i => i.id === itemId);
+            if (item) {
+                const existingWishlistItem = wishlist.find(wishlistItem => wishlistItem.id === itemId);
+                if (existingWishlistItem) {
+                    alert("Item already in wishlist! Redirecting to wishlist.");
+                    viewWishlist();
+                    return;
+                }
+
+                wishlist.push({ ...item });
+                localStorage.setItem('wishlist', JSON.stringify(wishlist));
+                updateCartAndWishlistCounts();
+                alert(`${item.name} added to wishlist!`);
+
+                // Update button in search results if visible
+                const wishlistBtn = document.getElementById(`wishlist-btn-${itemId}`);
+                if (wishlistBtn) {
+                    wishlistBtn.textContent = 'Added to Wishlist';
+                    wishlistBtn.classList.remove('add-to-wishlist-btn');
+                    wishlistBtn.classList.add('added-to-wishlist-btn');
+                    wishlistBtn.disabled = true; // Disable after adding to wishlist
+                }
+            } else {
+                alert("Item not found!");
+            }
+        }
+
+        function removeItemFromWishlist(itemId) {
+            const initialWishlistLength = wishlist.length;
+            wishlist = wishlist.filter(item => item.id !== itemId);
+            if (wishlist.length < initialWishlistLength) {
+                localStorage.setItem('wishlist', JSON.stringify(wishlist));
+                updateCartAndWishlistCounts();
+                alert("Item removed from wishlist.");
+                viewWishlist(); // Re-render wishlist after removal
+
+                // Re-enable/reset button in search results if visible
+                const wishlistBtn = document.getElementById(`wishlist-btn-${itemId}`);
+                if (wishlistBtn) {
+                    wishlistBtn.textContent = 'Add to Wishlist';
+                    wishlistBtn.classList.remove('added-to-wishlist-btn');
+                    wishlistBtn.classList.add('add-to-wishlist-btn');
+                    wishlistBtn.disabled = false;
+                }
+            }
+        }
+
+        function viewWishlist() {
+            showSection('wishlist-section');
+            const wishlistList = document.getElementById('wishlist-items-list');
+            wishlistList.innerHTML = ''; // Clear previous wishlist items
+
+            if (wishlist.length === 0) {
+                wishlistList.innerHTML = '<p>Your wishlist is empty.</p>';
+                return;
+            }
+
+            wishlist.forEach(item => {
+                const wishlistItemDiv = document.createElement('div');
+                wishlistItemDiv.classList.add('wishlist-item');
+                wishlistItemDiv.innerHTML = `
+                    <img src="${item.imageUrl}" alt="${item.name}">
+                    <div class="wishlist-item-details">
+                        <h4>${item.name}</h4>
+                        <p>${item.description.substring(0, 50)}...</p>
+                    </div>
+                    <span class="wishlist-item-price">₹${item.price.toFixed(2)}</span>
+                    <button class="remove-btn" onclick="removeItemFromWishlist('${item.id}')">Remove</button>
+                `; // Removed view-image-btn-small
+                wishlistList.appendChild(wishlistItemDiv);
+            });
+        }
+
+
+        // --- Image Modal Functions ---
+        // These functions are still present but will not be called from item cards
+        // if the "View Image" buttons are removed. They are kept in case other parts
+        // of your application might use them, or for future re-implementation.
+        function showImageModal(imageUrl) {
+            const modal = document.getElementById('image-modal');
+            const modalImage = document.getElementById('modal-image');
+            modalImage.src = imageUrl;
+            modal.style.display = 'flex'; // Show the modal
+        }
+
+        function closeImageModal(event) {
+            // Check if the click occurred directly on the modal background or the close button
+            if (event.target === event.currentTarget || event.target.id === 'close-image-modal') {
+                document.getElementById('image-modal').style.display = 'none'; // Hide the modal
+                document.getElementById('modal-image').src = ''; // Clear the image src
+            }
+        }
+
+    </script>
+</body>
+</html>
