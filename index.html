@@ -1859,20 +1859,22 @@
             resultsList.innerHTML = ''; // Clear previous results
             noResultsMessage.classList.add("hidden"); // Hide no results message initially
 
-            if (searchInput === "") {
-                showSection('original-main-content');
-                return;
-            }
-
             // Combine inventory items and user-posted items for search
             const allSearchableItems = [...inventoryItems, ...userPostedItems];
 
-            const filteredItems = allSearchableItems.filter(item =>
-                item.name.toLowerCase().includes(searchInput) ||
-                item.description.toLowerCase().includes(searchInput) ||
-                (item.keywords && item.keywords.toLowerCase().includes(searchInput)) || // Check if keywords exist
-                item.type.toLowerCase().includes(searchInput)
-            );
+            let filteredItems;
+            if (searchInput === "") {
+                // If search input is empty, show all items
+                filteredItems = allSearchableItems;
+            } else {
+                // Otherwise, filter based on the search input
+                filteredItems = allSearchableItems.filter(item =>
+                    item.name.toLowerCase().includes(searchInput) ||
+                    item.description.toLowerCase().includes(searchInput) ||
+                    (item.keywords && item.keywords.toLowerCase().includes(searchInput)) ||
+                    item.type.toLowerCase().includes(searchInput)
+                );
+            }
 
             if (filteredItems.length > 0) {
                 showSection('search-results-section');
@@ -2301,7 +2303,7 @@
                 currentMediaType = itemToEdit.mediaType;
                 if (itemToEdit.mediaType.startsWith('image/')) {
                     const img = document.createElement('img');
-                    img.src = itemToEdit.mediaData;
+                    img.src = currentMediaBase64;
                     img.alt = 'Current Image';
                     img.style.maxWidth = '100px';
                     img.style.maxHeight = '100px';
@@ -2310,7 +2312,7 @@
                     previewDiv.appendChild(img);
                 } else if (itemToEdit.mediaType.startsWith('video/')) {
                     const video = document.createElement('video');
-                    video.src = itemToEdit.mediaData;
+                    video.src = currentMediaBase64;
                     video.controls = true;
                     video.muted = true;
                     video.playsinline = true;
