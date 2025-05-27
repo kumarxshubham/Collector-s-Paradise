@@ -288,6 +288,8 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            padding: 10px; /* Increased padding for form-box */
+            box-sizing: border-box;
         }
 
         .neumorphic-card.flipped .form-container {
@@ -946,6 +948,9 @@
             <button id="post-item-button" class="post-item-btn" onclick="postItem()">Post Item</button>
             <button class="back-btn" onclick="showSection('original-main-content'); clearSellForm();">Back to Home</button>
             <p class="text-red-600 text-sm mt-2 italic">* To edit or remove your posted item, search for it using its title in the search bar on the Home page.</p>
+            <p class="text-orange-600 text-sm italic">
+                **Note on Media Uploads:** Videos and large images can quickly fill your browser's local storage. For a real application, media files would be uploaded to a cloud storage service (e.g., Firebase Storage, AWS S3) and only their URLs stored here.
+            </p>
         </div>
     </div>
 
@@ -963,6 +968,8 @@
         // In a production environment, always use a secure backend to store hashed passwords
         // and implement proper authentication protocols (e.g., JWT, sessions).
 
+        const ADMIN_USERNAME = 'admin'; // Define the admin username for full control
+
         let captchaSolved = false; // Flag to track captcha status
         let jokeAttempts = 0;
         const MAX_JOKE_ATTEMPTS = 3;
@@ -979,9 +986,8 @@
         let currentMediaBase64 = '';
         let currentMediaType = '';
 
-        // --- Define your Complete Item Data for Search ---
-        // IMPORTANT: Ensure these image paths are correct relative to your HTML file.
-        // If your images are in a subfolder (e.g., 'images/'), update the paths accordingly.
+        // --- Define your Complete Inventory Data for Search ---
+        // IMPORTANT: Ensure these image/video paths are correct relative to your HTML file.
         const inventoryItems = [
             {
                 id: 'coin1',
@@ -989,7 +995,7 @@
                 type: 'Old Coins',
                 description: 'A valuable silver coin from post-independence India, featuring King George VI. Excellent condition, very rare. Ideal for numismatics collectors.',
                 keywords: 'indian rupee coin 1947 george vi silver numismatics rare india currency old coin money',
-                imageUrl: 'coin24.jpg',
+                imageUrl: 'coins01.jpg', // Changed to match existing image
                 link: 'categories.html#coins',
                 price: 1500.00,
                 quantityAvailable: 1
@@ -1672,7 +1678,7 @@
 
         // --- Check login status on page load ---
         document.addEventListener('DOMContentLoaded', (event) => {
-            if (localStorage.getItem('isLoggedIn') === 'true') {
+            if (localStorage.getItem('isLoggedIn') === 'true' && localStorage.getItem('loggedInUser')) {
                 document.getElementById("login-section").style.display = "none";
                 document.getElementById("main-content").classList.remove("hidden");
                 // Initially hide search results and show original content
@@ -1757,12 +1763,12 @@
                 return;
             }
 
-            const user = document.getElementById("username").value;
-            const pass = document.getElementById("password").value;
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
 
-            const storedPassword = localStorage.getItem(user);
+            const storedPassword = localStorage.getItem(`user_${username}`); // Retrieve password using prefixed key
 
-            if (storedPassword && storedPassword === pass) {
+            if (storedPassword && storedPassword === password) {
                 alert("Successfully Signed In!");
                 document.getElementById("login-section").style.display = "none";
                 document.getElementById("main-content").classList.remove("hidden");
@@ -1770,6 +1776,7 @@
                 document.getElementById("password").value = "";
                 resetCaptcha();
                 localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('loggedInUser', username); // Store logged-in username
 
                 document.getElementById("search-results-section").classList.add("hidden");
                 document.getElementById("original-main-content").classList.remove("hidden");
@@ -1781,16 +1788,19 @@
         }
 
         function handleRegister() {
-            const regUser = document.getElementById("reg-username").value;
-            const regEmail = document.getElementById("reg-email").value;
-            const regPass = document.getElementById("reg-password").value;
+            const regUser = document.getElementById("reg-username").value.trim();
+            const regEmail = document.getElementById("reg-email").value.trim();
+            const regPass = document.getElementById("reg-password").value.trim();
 
             if (regUser && regEmail && regPass) {
-                if (localStorage.getItem(regUser)) {
+                if (localStorage.getItem(`user_${regUser}`)) { // Check using prefixed key
                     alert("Registration Failed: Username '" + regUser + "' already exists. Please choose a different username.");
                 } else {
+                    // Store username and password (insecurely for demo)
+                    localStorage.setItem(`user_${regUser}`, regPass); // Store password with prefixed key
+                    localStorage.setItem(`email_${regUser}`, regEmail); // Store email (optional, but good for completeness)
+
                     alert("Registration Successful! You can now log in with your new credentials.");
-                    localStorage.setItem(regUser, regPass);
                     flipToLogin();
                     document.getElementById("reg-username").value = "";
                     document.getElementById("reg-email").value = "";
@@ -1809,6 +1819,7 @@
             document.getElementById("login-section").classList.remove("flipped");
             resetCaptcha();
             localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('loggedInUser'); // Clear logged-in user
             localStorage.removeItem('cart'); // Clear cart on logout
             localStorage.removeItem('wishlist'); // Clear wishlist on logout
             // Do NOT clear userPostedItems on logout, as they are persistent listings
@@ -1869,12 +1880,13 @@
                     const itemCard = document.createElement('div');
                     itemCard.classList.add('item-card');
 
+                    const loggedInUser = localStorage.getItem('loggedInUser');
+                    const isUserPostedItem = userPostedItems.some(userItem => userItem.id === item.id);
+                    const canEditOrRemove = isUserPostedItem && (item.postedBy === loggedInUser || loggedInUser === ADMIN_USERNAME);
+
                     const isInCart = cart.some(cartItem => cartItem.id === item.id);
                     const isInWishlist = wishlist.some(wishlistItem => wishlistItem.id === item.id);
                     const isAvailable = item.quantityAvailable === undefined || item.quantityAvailable > 0; // User-posted items might not have quantityAvailable
-
-                    // Determine if it's a user-posted item
-                    const isUserPosted = userPostedItems.some(userItem => userItem.id === item.id);
 
                     let mediaHtml = '';
                     // Prioritize mediaData if available (for user-uploaded items)
@@ -1904,23 +1916,23 @@
                         <p class="item-price">₹${item.price.toFixed(2)}</p>
                         ${item.quantityAvailable !== undefined ? `<p class="item-quantity">Quantity: <span id="qty-${item.id}">${item.quantityAvailable}</span> available</p>` : ''}
                         <div class="item-actions">
-                            ${!isUserPosted ? `
+                            ${canEditOrRemove ? `
+                                <button class="edit-btn" onclick="editItem('${item.id}')">Edit Item</button>
+                                <button class="remove-item-btn" onclick="removeItem('${item.id}')">Remove Item</button>
+                            ` : `
                                 <button id="cart-btn-${item.id}" class="add-to-cart-btn" onclick="addToCart('${item.id}')" ${isInCart || !isAvailable ? 'disabled' : ''}>
                                     ${isInCart ? 'View Cart' : 'Add to Cart'}
                                 </button>
                                 <button id="wishlist-btn-${item.id}" class="add-to-wishlist-btn" onclick="addToWishlist('${item.id}')" ${isInWishlist ? 'disabled' : ''}>
                                     ${isInWishlist ? 'Added to Wishlist' : 'Add to Wishlist'}
                                 </button>
-                            ` : `
-                                <button class="edit-btn" onclick="editItem('${item.id}')">Edit Item</button>
-                                <button class="remove-item-btn" onclick="removeItem('${item.id}')">Remove Item</button>
                             `}
                         </div>
                     `;
                     resultsList.appendChild(itemCard);
 
                     // If item is in cart, change button to "View Cart" and set appropriate class
-                    if (isInCart && !isUserPosted) {
+                    if (isInCart && !canEditOrRemove) {
                         const cartBtn = document.getElementById(`cart-btn-${item.id}`);
                         if (cartBtn) {
                             cartBtn.textContent = 'View Cart';
@@ -1929,7 +1941,7 @@
                         }
                     }
                      // If item is in wishlist, change button text and class
-                     if (isInWishlist && !isUserPosted) {
+                     if (isInWishlist && !canEditOrRemove) {
                         const wishlistBtn = document.getElementById(`wishlist-btn-${item.id}`);
                         if (wishlistBtn) {
                             wishlistBtn.textContent = 'Added to Wishlist';
@@ -1965,9 +1977,9 @@
         }
 
         function addToCart(itemId) {
-            const item = inventoryItems.find(i => i.id === itemId);
-            if (item && item.quantityAvailable > 0) {
-                const existingCartItem = cart.find(cartItem => cartItem.id === itemId);
+            const item = inventoryItems.find(i => i.id === itemId) || userPostedItems.find(i => i.id === itemId); // Check both inventories
+            if (item && (item.quantityAvailable === undefined || item.quantityAvailable > 0)) {
+                const existingCartItem = cart.find(cartItem => cartItem.id === item.id);
                 if (existingCartItem) {
                     alert("Item already in cart! Redirecting to cart.");
                     viewCart(); // If already in cart, just view cart
@@ -1980,7 +1992,7 @@
                 alert(`${item.name} added to cart!`);
 
                 // Update button in search results if visible
-                const cartBtn = document.getElementById(`cart-btn-${itemId}`);
+                const cartBtn = document.getElementById(`cart-btn-${item.id}`);
                 if (cartBtn) {
                     cartBtn.textContent = 'View Cart';
                     cartBtn.onclick = () => viewCart(); // Change action to view cart
@@ -2059,7 +2071,7 @@
         }
 
         function addToWishlist(itemId) {
-            const item = inventoryItems.find(i => i.id === itemId);
+            const item = inventoryItems.find(i => i.id === itemId) || userPostedItems.find(i => i.id === itemId); // Check both inventories
             if (item) {
                 const existingWishlistItem = wishlist.find(wishlistItem => wishlistItem.id === itemId);
                 if (existingWishlistItem) {
@@ -2102,45 +2114,6 @@
                     wishlistBtn.disabled = false;
                 }
             }
-        }
-
-        function viewWishlist() {
-            showSection('wishlist-section');
-            const wishlistList = document.getElementById('wishlist-items-list');
-            wishlistList.innerHTML = '';
-
-            if (wishlist.length === 0) {
-                wishlistList.innerHTML = '<p>Your wishlist is empty.</p>';
-                return;
-            }
-
-            wishlist.forEach(item => {
-                const wishlistItemDiv = document.createElement('div');
-                wishlistItemDiv.classList.add('wishlist-item');
-                let mediaHtml = '';
-                if (item.mediaData && item.mediaType) {
-                    if (item.mediaType.startsWith('image/')) {
-                        mediaHtml = `<img src="${item.mediaData}" alt="${item.name}">`;
-                    } else if (item.mediaType.startsWith('video/')) {
-                        mediaHtml = `<video src="${item.mediaData}" controls muted playsinline style="width:60px; height:60px; object-fit:cover; border-radius:5px; margin-right:15px;"></video>`;
-                    }
-                } else if (item.imageUrl) {
-                    mediaHtml = `<img src="${item.imageUrl}" alt="${item.name}">`;
-                } else {
-                    mediaHtml = `<img src="https://placehold.co/60x60/cccccc/333333?text=No+Media" alt="No Media">`;
-                }
-
-                wishlistItemDiv.innerHTML = `
-                    ${mediaHtml}
-                    <div class="wishlist-item-details">
-                        <h4>${item.name}</h4>
-                        <p>${item.description.substring(0, 50)}...</p>
-                    </div>
-                    <span class="wishlist-item-price">₹${item.price.toFixed(2)}</span>
-                    <button class="remove-btn" onclick="removeItemFromWishlist('${item.id}')">Remove</button>
-                `;
-                wishlistList.appendChild(wishlistItemDiv);
-            });
         }
 
         function showImageModal(imageUrl) {
@@ -2222,6 +2195,12 @@
             const title = document.getElementById('sell-item-title').value.trim();
             const price = parseFloat(document.getElementById('sell-item-price').value);
             const description = document.getElementById('sell-item-description').value.trim();
+            const loggedInUser = localStorage.getItem('loggedInUser');
+
+            if (!loggedInUser) {
+                alert("You must be logged in to post or edit items.");
+                return;
+            }
 
             if (!title || isNaN(price) || price <= 0 || !description) {
                 alert("Please fill in all required fields (Title, Price, Description) and ensure price is a positive number.");
@@ -2237,6 +2216,12 @@
                 // Editing an existing item
                 const itemIndex = userPostedItems.findIndex(item => item.id === editingItemId);
                 if (itemIndex !== -1) {
+                    // Ensure only the owner or admin can edit
+                    if (userPostedItems[itemIndex].postedBy !== loggedInUser && loggedInUser !== ADMIN_USERNAME) {
+                        alert("You do not have permission to edit this item.");
+                        return;
+                    }
+
                     userPostedItems[itemIndex].name = title;
                     userPostedItems[itemIndex].price = price;
                     userPostedItems[itemIndex].description = description;
@@ -2261,7 +2246,8 @@
                     imageUrl: '', // Ensure imageUrl is empty for user-uploaded items
                     description: description,
                     type: 'User Posted', // Categorize user items
-                    keywords: `${title.toLowerCase()} ${description.toLowerCase()} user posted` // Add keywords for search
+                    keywords: `${title.toLowerCase()} ${description.toLowerCase()} user posted`, // Add keywords for search
+                    postedBy: loggedInUser // Store the username of the poster
                 };
                 userPostedItems.push(newItem);
                 alert("Item posted successfully!");
@@ -2289,58 +2275,79 @@
 
         function editItem(itemId) {
             const itemToEdit = userPostedItems.find(item => item.id === itemId);
-            if (itemToEdit) {
-                showSellItemSection(); // Show the sell form
-                document.getElementById('sell-form-title').textContent = 'Edit Your Item';
-                document.getElementById('sell-item-title').value = itemToEdit.name;
-                document.getElementById('sell-item-price').value = itemToEdit.price;
-                document.getElementById('sell-item-description').value = itemToEdit.description;
+            const loggedInUser = localStorage.getItem('loggedInUser');
 
-                // Display existing media for editing
-                const previewDiv = document.getElementById('media-preview');
-                previewDiv.innerHTML = '';
-                if (itemToEdit.mediaData && itemToEdit.mediaType) {
-                    currentMediaBase64 = itemToEdit.mediaData; // Pre-populate global variables
-                    currentMediaType = itemToEdit.mediaType;
-                    if (itemToEdit.mediaType.startsWith('image/')) {
-                        const img = document.createElement('img');
-                        img.src = itemToEdit.mediaData;
-                        img.alt = 'Current Image';
-                        img.style.maxWidth = '100px';
-                        img.style.maxHeight = '100px';
-                        img.style.borderRadius = '5px';
-                        img.style.marginTop = '10px';
-                        previewDiv.appendChild(img);
-                    } else if (itemToEdit.mediaType.startsWith('video/')) {
-                        const video = document.createElement('video');
-                        video.src = itemToEdit.mediaData;
-                        video.controls = true;
-                        video.muted = true;
-                        video.playsinline = true;
-                        video.style.maxWidth = '150px';
-                        video.style.maxHeight = '100px';
-                        video.style.borderRadius = '5px';
-                        video.style.marginTop = '10px';
-                        previewDiv.appendChild(video);
-                    }
-                    previewDiv.innerHTML += '<p style="font-size:0.8em; margin-top:5px;">Upload a new file to replace the current one.</p>';
-                } else {
-                    currentMediaBase64 = '';
-                    currentMediaType = '';
-                    previewDiv.innerHTML = '<p style="font-size:0.8em; margin-top:5px;">No media uploaded. Upload a file below.</p>';
-                }
-
-                document.getElementById('sell-item-file-upload').value = ''; // Clear file input for new selection
-
-                document.getElementById('post-item-button').textContent = 'Save Changes';
-                document.getElementById('post-item-button').onclick = postItem; // postItem handles both new and edit
-                editingItemId = itemId; // Store the ID of the item being edited
-            } else {
+            if (!itemToEdit) {
                 alert("Item not found for editing.");
+                return;
             }
+            // Permission check
+            if (itemToEdit.postedBy !== loggedInUser && loggedInUser !== ADMIN_USERNAME) {
+                alert("You do not have permission to edit this item.");
+                return;
+            }
+
+            showSellItemSection(); // Show the sell form
+            document.getElementById('sell-form-title').textContent = 'Edit Your Item';
+            document.getElementById('sell-item-title').value = itemToEdit.name;
+            document.getElementById('sell-item-price').value = itemToEdit.price;
+            document.getElementById('sell-item-description').value = itemToEdit.description;
+
+            // Display existing media for editing
+            const previewDiv = document.getElementById('media-preview');
+            previewDiv.innerHTML = '';
+            if (itemToEdit.mediaData && itemToEdit.mediaType) {
+                currentMediaBase64 = itemToEdit.mediaData; // Pre-populate global variables
+                currentMediaType = itemToEdit.mediaType;
+                if (itemToEdit.mediaType.startsWith('image/')) {
+                    const img = document.createElement('img');
+                    img.src = itemToEdit.mediaData;
+                    img.alt = 'Current Image';
+                    img.style.maxWidth = '100px';
+                    img.style.maxHeight = '100px';
+                    img.style.borderRadius = '5px';
+                    img.style.marginTop = '10px';
+                    previewDiv.appendChild(img);
+                } else if (itemToEdit.mediaType.startsWith('video/')) {
+                    const video = document.createElement('video');
+                    video.src = itemToEdit.mediaData;
+                    video.controls = true;
+                    video.muted = true;
+                    video.playsinline = true;
+                    video.style.maxWidth = '150px';
+                    video.style.maxHeight = '100px';
+                    video.style.borderRadius = '5px';
+                    video.style.marginTop = '10px';
+                    previewDiv.appendChild(video);
+                }
+                previewDiv.innerHTML += '<p style="font-size:0.8em; margin-top:5px;">Upload a new file to replace the current one.</p>';
+            } else {
+                currentMediaBase64 = '';
+                currentMediaType = '';
+                previewDiv.innerHTML = '<p style="font-size:0.8em; margin-top:5px;">No media uploaded. Upload a file below.</p>';
+            }
+
+            document.getElementById('sell-item-file-upload').value = ''; // Clear file input for new selection
+
+            document.getElementById('post-item-button').textContent = 'Save Changes';
+            document.getElementById('post-item-button').onclick = postItem; // postItem handles both new and edit
+            editingItemId = itemId; // Store the ID of the item being edited
         }
 
         function removeItem(itemId) {
+            const itemToRemove = userPostedItems.find(item => item.id === itemId);
+            const loggedInUser = localStorage.getItem('loggedInUser');
+
+            if (!itemToRemove) {
+                alert("Item not found.");
+                return;
+            }
+            // Permission check
+            if (itemToRemove.postedBy !== loggedInUser && loggedInUser !== ADMIN_USERNAME) {
+                alert("You do not have permission to remove this item.");
+                return;
+            }
+
             // Using a custom modal for confirmation instead of alert()
             const confirmModal = document.createElement('div');
             confirmModal.style.cssText = `
