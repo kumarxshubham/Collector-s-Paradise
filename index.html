@@ -351,7 +351,7 @@
             padding: 3px;
             border-radius: 10px;
             background: #f0f0f0;
-            box-shadow: inset 2px 2px 5px #ccc, inset -2px -2px 5px #fff;
+            box-shadow: inset 2px 2px 5px #ccc, inset -4px -4px 5px #fff;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -443,7 +443,7 @@
             box-shadow: 4px 4px 10px #bebebe, 4px 4px 10px #ffffff;
         }
 
-        .item-card img {
+        .item-card img, .item-card video {
             max-width: 100%;
             height: 120px;
             object-fit: contain;
@@ -536,6 +536,23 @@
         .item-card .item-actions .added-to-wishlist-btn:hover {
             background-color: #e68a00;
         }
+
+        .item-card .edit-btn {
+            background-color: #007bff;
+            color: white;
+        }
+        .item-card .edit-btn:hover {
+            background-color: #0056b3;
+        }
+
+        .item-card .remove-item-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+        .item-card .remove-item-btn:hover {
+            background-color: #c82333;
+        }
+
 
         .cart-wishlist-section {
             background-color: rgba(255, 255, 255, 0.95);
@@ -673,6 +690,69 @@
             background-color: rgba(255, 255, 255, 0.5);
         }
 
+        #sell-item-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.15);
+            margin: 30px auto;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        #sell-item-section h1 {
+            margin-top: 0;
+            font-size: 2em;
+        }
+
+        #sell-item-section input[type="text"],
+        #sell-item-section input[type="number"],
+        #sell-item-section textarea,
+        #sell-item-section input[type="file"] { /* Added file input to styling */
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            box-sizing: border-box;
+        }
+
+        #sell-item-section textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        #sell-item-section button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s ease;
+            margin-top: 5px;
+        }
+
+        #sell-item-section .post-item-btn {
+            background-color: #28a745;
+            color: white;
+        }
+        #sell-item-section .post-item-btn:hover {
+            background-color: #218838;
+        }
+
+        #sell-item-section .back-btn {
+            background-color: #6c757d;
+            color: white;
+        }
+        #sell-item-section .back-btn:hover {
+            background-color: #5a6268;
+        }
+
         @media (max-width: 768px) {
             .gallery img {
                 width: 90%;
@@ -731,6 +811,13 @@
             .cart-item .cart-item-details, .wishlist-item .wishlist-item-details {
                 width: 100%;
             }
+
+            #sell-item-section input[type="text"],
+            #sell-item-section input[type="number"],
+            #sell-item-section textarea,
+            #sell-item-section input[type="file"] { /* Added file input to styling */
+                width: 100%; /* Full width for mobile inputs */
+            }
         }
     </style>
 </head>
@@ -786,6 +873,7 @@
             <a href="contactus.html">Contact Us</a>
             <a href="#" onclick="viewCart()">Cart (<span id="cart-count">0</span>)</a>
             <a href="#" onclick="viewWishlist()">Wishlist (<span id="wishlist-count">0</span>)</a>
+            <a href="#" onclick="showSellItemSection()">Sell</a>
         </div>
 
         <div id="original-main-content">
@@ -847,6 +935,18 @@
             <div id="wishlist-items-list"></div>
             <button class="neumorphic-button" onclick="showSection('original-main-content')" style="margin-top: 20px;">Back to Home</button>
         </div>
+
+        <div id="sell-item-section" class="hidden">
+            <h1 id="sell-form-title">Sell Your Item</h1>
+            <input type="text" id="sell-item-title" placeholder="Item Title" required>
+            <input type="number" id="sell-item-price" placeholder="Price (₹)" step="0.01" min="0" required>
+            <input type="file" id="sell-item-file-upload" accept="image/*,video/*" onchange="previewMedia(event)">
+            <div id="media-preview" class="mb-4"></div>
+            <textarea id="sell-item-description" placeholder="Item Description" rows="4" required></textarea>
+            <button id="post-item-button" class="post-item-btn" onclick="postItem()">Post Item</button>
+            <button class="back-btn" onclick="showSection('original-main-content'); clearSellForm();">Back to Home</button>
+            <p class="text-red-600 text-sm mt-2 italic">* To edit or remove your posted item, search for it using its title in the search bar on the Home page.</p>
+        </div>
     </div>
 
     <div id="image-modal" class="hidden" onclick="closeImageModal(event)">
@@ -871,6 +971,13 @@
         // Load cart and wishlist from localStorage or initialize as empty arrays
         let cart = JSON.parse(localStorage.getItem('cart')) || [];
         let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+        // NEW: Load user-posted items from localStorage
+        let userPostedItems = JSON.parse(localStorage.getItem('userPostedItems')) || [];
+        let editingItemId = null; // To keep track of which item is being edited
+
+        // Global variables to store the base64 data and type of the currently selected media file
+        let currentMediaBase64 = '';
+        let currentMediaType = '';
 
         // --- Define your Complete Item Data for Search ---
         // IMPORTANT: Ensure these image paths are correct relative to your HTML file.
@@ -1704,6 +1811,7 @@
             localStorage.removeItem('isLoggedIn');
             localStorage.removeItem('cart'); // Clear cart on logout
             localStorage.removeItem('wishlist'); // Clear wishlist on logout
+            // Do NOT clear userPostedItems on logout, as they are persistent listings
             cart = []; // Reset in-memory cart
             wishlist = []; // Reset in-memory wishlist
             updateCartAndWishlistCounts(); // Reset counts on logout
@@ -1724,7 +1832,7 @@
 
         // --- Section Visibility Manager ---
         function showSection(sectionId) {
-            const sections = ['original-main-content', 'search-results-section', 'cart-section', 'wishlist-section'];
+            const sections = ['original-main-content', 'search-results-section', 'cart-section', 'wishlist-section', 'sell-item-section'];
             sections.forEach(id => {
                 document.getElementById(id).classList.add('hidden');
             });
@@ -1745,10 +1853,13 @@
                 return;
             }
 
-            const filteredItems = inventoryItems.filter(item =>
+            // Combine inventory items and user-posted items for search
+            const allSearchableItems = [...inventoryItems, ...userPostedItems];
+
+            const filteredItems = allSearchableItems.filter(item =>
                 item.name.toLowerCase().includes(searchInput) ||
                 item.description.toLowerCase().includes(searchInput) ||
-                item.keywords.toLowerCase().includes(searchInput) ||
+                (item.keywords && item.keywords.toLowerCase().includes(searchInput)) || // Check if keywords exist
                 item.type.toLowerCase().includes(searchInput)
             );
 
@@ -1759,42 +1870,72 @@
                     itemCard.classList.add('item-card');
 
                     const isInCart = cart.some(cartItem => cartItem.id === item.id);
-                    const isInWishlist = wishlist.some(wishlistItem => wishlistItem.id === wishlistItem.id);
-                    const isAvailable = item.quantityAvailable > 0;
+                    const isInWishlist = wishlist.some(wishlistItem => wishlistItem.id === item.id);
+                    const isAvailable = item.quantityAvailable === undefined || item.quantityAvailable > 0; // User-posted items might not have quantityAvailable
+
+                    // Determine if it's a user-posted item
+                    const isUserPosted = userPostedItems.some(userItem => userItem.id === item.id);
+
+                    let mediaHtml = '';
+                    // Prioritize mediaData if available (for user-uploaded items)
+                    if (item.mediaData && item.mediaType) {
+                        if (item.mediaType.startsWith('image/')) {
+                            mediaHtml = `<img src="${item.mediaData}" alt="${item.name}" onerror="this.src='https://placehold.co/600x400/cccccc/333333?text=Image+Not+Found';">`;
+                        } else if (item.mediaType.startsWith('video/')) {
+                            mediaHtml = `<video src="${item.mediaData}" controls muted playsinline onerror="this.onerror=null; this.src='https://placehold.co/600x400/cccccc/333333?text=Video+Not+Found';" style="max-width:100%; height:120px; object-fit:contain; border-radius:10px; margin-bottom:10px; box-shadow:3px 3px 6px rgba(0,0,0,0.1); background-color:#fff;"></video>`;
+                        }
+                    } else if (item.imageUrl) { // Fallback to imageUrl for pre-defined inventory items
+                        const fileExtension = item.imageUrl.split('.').pop().toLowerCase();
+                        if (['mp4', 'webm', 'ogg'].includes(fileExtension)) {
+                            mediaHtml = `<video src="${item.imageUrl}" controls muted playsinline onerror="this.onerror=null; this.src='https://placehold.co/600x400/cccccc/333333?text=Video+Not+Found';" style="max-width:100%; height:120px; object-fit:contain; border-radius:10px; margin-bottom:10px; box-shadow:3px 3px 6px rgba(0,0,0,0.1); background-color:#fff;"></video>`;
+                        } else {
+                            mediaHtml = `<img src="${item.imageUrl}" alt="${item.name}" onerror="this.src='https://placehold.co/600x400/cccccc/333333?text=Image+Not+Found';">`;
+                        }
+                    } else {
+                        mediaHtml = `<img src="https://placehold.co/600x400/cccccc/333333?text=No+Media" alt="No Media">`;
+                    }
+
 
                     itemCard.innerHTML = `
-                        <img src="${item.imageUrl}" alt="${item.name}">
+                        ${mediaHtml}
                         <h3>${item.name}</h3>
-                        <p><strong>Type:</strong> ${item.type}</p>
+                        <p><strong>Type:</strong> ${item.type || 'User Posted'}</p>
                         <p>${item.description}</p>
                         <p class="item-price">₹${item.price.toFixed(2)}</p>
-                        <p class="item-quantity">Quantity: <span id="qty-${item.id}">${item.quantityAvailable}</span> available</p>
+                        ${item.quantityAvailable !== undefined ? `<p class="item-quantity">Quantity: <span id="qty-${item.id}">${item.quantityAvailable}</span> available</p>` : ''}
                         <div class="item-actions">
-                            <button id="cart-btn-${item.id}" class="add-to-cart-btn" onclick="addToCart('${item.id}')" ${isInCart || !isAvailable ? 'disabled' : ''}>
-                                ${isInCart ? 'View Cart' : 'Add to Cart'}
-                            </button>
-                            <button id="wishlist-btn-${item.id}" class="add-to-wishlist-btn" onclick="addToWishlist('${item.id}')" ${isInWishlist ? 'disabled' : ''}>
-                                ${isInWishlist ? 'Added to Wishlist' : 'Add to Wishlist'}
-                            </button>
+                            ${!isUserPosted ? `
+                                <button id="cart-btn-${item.id}" class="add-to-cart-btn" onclick="addToCart('${item.id}')" ${isInCart || !isAvailable ? 'disabled' : ''}>
+                                    ${isInCart ? 'View Cart' : 'Add to Cart'}
+                                </button>
+                                <button id="wishlist-btn-${item.id}" class="add-to-wishlist-btn" onclick="addToWishlist('${item.id}')" ${isInWishlist ? 'disabled' : ''}>
+                                    ${isInWishlist ? 'Added to Wishlist' : 'Add to Wishlist'}
+                                </button>
+                            ` : `
+                                <button class="edit-btn" onclick="editItem('${item.id}')">Edit Item</button>
+                                <button class="remove-item-btn" onclick="removeItem('${item.id}')">Remove Item</button>
+                            `}
                         </div>
                     `;
                     resultsList.appendChild(itemCard);
 
                     // If item is in cart, change button to "View Cart" and set appropriate class
-                    if (isInCart) {
+                    if (isInCart && !isUserPosted) {
                         const cartBtn = document.getElementById(`cart-btn-${item.id}`);
                         if (cartBtn) {
                             cartBtn.textContent = 'View Cart';
                             cartBtn.onclick = () => viewCart(); // Change action to view cart
+                            cartBtn.disabled = true; // Disable if added (or change to view cart)
                         }
                     }
                      // If item is in wishlist, change button text and class
-                     if (isInWishlist) {
+                     if (isInWishlist && !isUserPosted) {
                         const wishlistBtn = document.getElementById(`wishlist-btn-${item.id}`);
                         if (wishlistBtn) {
                             wishlistBtn.textContent = 'Added to Wishlist';
                             wishlistBtn.classList.remove('add-to-wishlist-btn');
                             wishlistBtn.classList.add('added-to-wishlist-btn');
+                            wishlistBtn.disabled = true;
                         }
                     }
                 });
@@ -1887,8 +2028,21 @@
             cart.forEach(item => {
                 const cartItemDiv = document.createElement('div');
                 cartItemDiv.classList.add('cart-item');
+                let mediaHtml = '';
+                if (item.mediaData && item.mediaType) {
+                    if (item.mediaType.startsWith('image/')) {
+                        mediaHtml = `<img src="${item.mediaData}" alt="${item.name}">`;
+                    } else if (item.mediaType.startsWith('video/')) {
+                        mediaHtml = `<video src="${item.mediaData}" controls muted playsinline style="width:60px; height:60px; object-fit:cover; border-radius:5px; margin-right:15px;"></video>`;
+                    }
+                } else if (item.imageUrl) {
+                    mediaHtml = `<img src="${item.imageUrl}" alt="${item.name}">`;
+                } else {
+                    mediaHtml = `<img src="https://placehold.co/60x60/cccccc/333333?text=No+Media" alt="No Media">`;
+                }
+
                 cartItemDiv.innerHTML = `
-                    <img src="${item.imageUrl}" alt="${item.name}">
+                    ${mediaHtml}
                     <div class="cart-item-details">
                         <h4>${item.name}</h4>
                         <p>${item.description.substring(0, 50)}...</p>
@@ -1963,8 +2117,21 @@
             wishlist.forEach(item => {
                 const wishlistItemDiv = document.createElement('div');
                 wishlistItemDiv.classList.add('wishlist-item');
+                let mediaHtml = '';
+                if (item.mediaData && item.mediaType) {
+                    if (item.mediaType.startsWith('image/')) {
+                        mediaHtml = `<img src="${item.mediaData}" alt="${item.name}">`;
+                    } else if (item.mediaType.startsWith('video/')) {
+                        mediaHtml = `<video src="${item.mediaData}" controls muted playsinline style="width:60px; height:60px; object-fit:cover; border-radius:5px; margin-right:15px;"></video>`;
+                    }
+                } else if (item.imageUrl) {
+                    mediaHtml = `<img src="${item.imageUrl}" alt="${item.name}">`;
+                } else {
+                    mediaHtml = `<img src="https://placehold.co/60x60/cccccc/333333?text=No+Media" alt="No Media">`;
+                }
+
                 wishlistItemDiv.innerHTML = `
-                    <img src="${item.imageUrl}" alt="${item.name}">
+                    ${mediaHtml}
                     <div class="wishlist-item-details">
                         <h4>${item.name}</h4>
                         <p>${item.description.substring(0, 50)}...</p>
@@ -1988,6 +2155,229 @@
                 document.getElementById('image-modal').style.display = 'none';
                 document.getElementById('modal-image').src = '';
             }
+        }
+
+        // --- NEW SELL ITEM FUNCTIONALITY ---
+
+        function showSellItemSection() {
+            if (!localStorage.getItem('isLoggedIn')) {
+                alert("Please log in to sell items.");
+                return;
+            }
+            showSection('sell-item-section');
+            clearSellForm();
+            document.getElementById('sell-form-title').textContent = 'Sell Your Item';
+            document.getElementById('post-item-button').textContent = 'Post Item';
+            document.getElementById('post-item-button').onclick = postItem;
+            editingItemId = null; // Reset editing state
+        }
+
+        function previewMedia(event) {
+            const fileInput = document.getElementById('sell-item-file-upload');
+            const previewDiv = document.getElementById('media-preview');
+            previewDiv.innerHTML = ''; // Clear previous preview
+
+            const file = fileInput.files[0];
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentMediaBase64 = e.target.result;
+                    currentMediaType = file.type;
+
+                    if (file.type.startsWith('image/')) {
+                        const img = document.createElement('img');
+                        img.src = currentMediaBase64;
+                        img.alt = 'Image Preview';
+                        img.style.maxWidth = '100px';
+                        img.style.maxHeight = '100px';
+                        img.style.borderRadius = '5px';
+                        img.style.marginTop = '10px';
+                        previewDiv.appendChild(img);
+                    } else if (file.type.startsWith('video/')) {
+                        const video = document.createElement('video');
+                        video.src = currentMediaBase64;
+                        video.controls = true;
+                        video.muted = true;
+                        video.playsinline = true;
+                        video.style.maxWidth = '150px';
+                        video.style.maxHeight = '100px';
+                        video.style.borderRadius = '5px';
+                        video.style.marginTop = '10px';
+                        previewDiv.appendChild(video);
+                    } else {
+                        previewDiv.innerHTML = '<p style="color:orange; font-size:0.8em;">Unsupported file type. Cannot display preview.</p>';
+                        currentMediaBase64 = '';
+                        currentMediaType = '';
+                    }
+                };
+                reader.readAsDataURL(file);
+            } else {
+                currentMediaBase64 = '';
+                currentMediaType = '';
+            }
+        }
+
+        function postItem() {
+            const title = document.getElementById('sell-item-title').value.trim();
+            const price = parseFloat(document.getElementById('sell-item-price').value);
+            const description = document.getElementById('sell-item-description').value.trim();
+
+            if (!title || isNaN(price) || price <= 0 || !description) {
+                alert("Please fill in all required fields (Title, Price, Description) and ensure price is a positive number.");
+                return;
+            }
+
+            if (!currentMediaBase64 && !editingItemId) { // If no media uploaded for new item
+                 alert("Please upload an image or video for your item.");
+                 return;
+            }
+
+            if (editingItemId) {
+                // Editing an existing item
+                const itemIndex = userPostedItems.findIndex(item => item.id === editingItemId);
+                if (itemIndex !== -1) {
+                    userPostedItems[itemIndex].name = title;
+                    userPostedItems[itemIndex].price = price;
+                    userPostedItems[itemIndex].description = description;
+                    // Update media only if a new file was selected during edit
+                    if (currentMediaBase64) {
+                        userPostedItems[itemIndex].mediaData = currentMediaBase64;
+                        userPostedItems[itemIndex].mediaType = currentMediaType;
+                        userPostedItems[itemIndex].imageUrl = ''; // Clear old imageUrl if new media is uploaded
+                    }
+                    userPostedItems[itemIndex].keywords = `${title.toLowerCase()} ${description.toLowerCase()} user posted`; // Update keywords
+                    userPostedItems[itemIndex].type = 'User Posted'; // Ensure type is consistent
+                    alert("Item updated successfully!");
+                }
+            } else {
+                // Posting a new item
+                const newItem = {
+                    id: 'user-' + Date.now(), // Unique ID for user-posted items
+                    name: title,
+                    price: price,
+                    mediaData: currentMediaBase64, // Store base64 data
+                    mediaType: currentMediaType,   // Store media type
+                    imageUrl: '', // Ensure imageUrl is empty for user-uploaded items
+                    description: description,
+                    type: 'User Posted', // Categorize user items
+                    keywords: `${title.toLowerCase()} ${description.toLowerCase()} user posted` // Add keywords for search
+                };
+                userPostedItems.push(newItem);
+                alert("Item posted successfully!");
+            }
+
+            localStorage.setItem('userPostedItems', JSON.stringify(userPostedItems));
+            clearSellForm();
+            showSection('original-main-content'); // Go back to main content after posting/editing
+            performSearch(); // Re-run search to update results if search bar has content
+        }
+
+        function clearSellForm() {
+            document.getElementById('sell-item-title').value = '';
+            document.getElementById('sell-item-price').value = '';
+            document.getElementById('sell-item-file-upload').value = ''; // Clear file input
+            document.getElementById('sell-item-description').value = '';
+            document.getElementById('media-preview').innerHTML = '';
+            currentMediaBase64 = ''; // Reset global media variables
+            currentMediaType = '';
+            document.getElementById('sell-form-title').textContent = 'Sell Your Item';
+            document.getElementById('post-item-button').textContent = 'Post Item';
+            document.getElementById('post-item-button').onclick = postItem;
+            editingItemId = null;
+        }
+
+        function editItem(itemId) {
+            const itemToEdit = userPostedItems.find(item => item.id === itemId);
+            if (itemToEdit) {
+                showSellItemSection(); // Show the sell form
+                document.getElementById('sell-form-title').textContent = 'Edit Your Item';
+                document.getElementById('sell-item-title').value = itemToEdit.name;
+                document.getElementById('sell-item-price').value = itemToEdit.price;
+                document.getElementById('sell-item-description').value = itemToEdit.description;
+
+                // Display existing media for editing
+                const previewDiv = document.getElementById('media-preview');
+                previewDiv.innerHTML = '';
+                if (itemToEdit.mediaData && itemToEdit.mediaType) {
+                    currentMediaBase64 = itemToEdit.mediaData; // Pre-populate global variables
+                    currentMediaType = itemToEdit.mediaType;
+                    if (itemToEdit.mediaType.startsWith('image/')) {
+                        const img = document.createElement('img');
+                        img.src = itemToEdit.mediaData;
+                        img.alt = 'Current Image';
+                        img.style.maxWidth = '100px';
+                        img.style.maxHeight = '100px';
+                        img.style.borderRadius = '5px';
+                        img.style.marginTop = '10px';
+                        previewDiv.appendChild(img);
+                    } else if (itemToEdit.mediaType.startsWith('video/')) {
+                        const video = document.createElement('video');
+                        video.src = itemToEdit.mediaData;
+                        video.controls = true;
+                        video.muted = true;
+                        video.playsinline = true;
+                        video.style.maxWidth = '150px';
+                        video.style.maxHeight = '100px';
+                        video.style.borderRadius = '5px';
+                        video.style.marginTop = '10px';
+                        previewDiv.appendChild(video);
+                    }
+                    previewDiv.innerHTML += '<p style="font-size:0.8em; margin-top:5px;">Upload a new file to replace the current one.</p>';
+                } else {
+                    currentMediaBase64 = '';
+                    currentMediaType = '';
+                    previewDiv.innerHTML = '<p style="font-size:0.8em; margin-top:5px;">No media uploaded. Upload a file below.</p>';
+                }
+
+                document.getElementById('sell-item-file-upload').value = ''; // Clear file input for new selection
+
+                document.getElementById('post-item-button').textContent = 'Save Changes';
+                document.getElementById('post-item-button').onclick = postItem; // postItem handles both new and edit
+                editingItemId = itemId; // Store the ID of the item being edited
+            } else {
+                alert("Item not found for editing.");
+            }
+        }
+
+        function removeItem(itemId) {
+            // Using a custom modal for confirmation instead of alert()
+            const confirmModal = document.createElement('div');
+            confirmModal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.7);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1001;
+            `;
+            confirmModal.innerHTML = `
+                <div style="background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); text-align: center; max-width: 300px;">
+                    <p style="font-size: 1.1em; margin-bottom: 20px;">Are you sure you want to remove this item?</p>
+                    <button id="confirm-yes" style="background-color: #dc3545; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin-right: 10px;">Yes</button>
+                    <button id="confirm-no" style="background-color: #6c757d; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer;">No</button>
+                </div>
+            `;
+            document.body.appendChild(confirmModal);
+
+            document.getElementById('confirm-yes').onclick = () => {
+                userPostedItems = userPostedItems.filter(item => item.id !== itemId);
+                localStorage.setItem('userPostedItems', JSON.stringify(userPostedItems));
+                alert("Item removed successfully!"); // Can replace with a custom success modal too
+                performSearch(); // Re-run search to update display
+                if (document.getElementById('search-results-section').classList.contains('hidden')) {
+                    showSection('original-main-content'); // If no search active, go to home
+                }
+                document.body.removeChild(confirmModal);
+            };
+
+            document.getElementById('confirm-no').onclick = () => {
+                document.body.removeChild(confirmModal);
+            };
         }
 
     </script>
